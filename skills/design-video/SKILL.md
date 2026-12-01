@@ -1,6 +1,6 @@
 ---
 name: design-video
-description: Authored, deterministic 60fps HTML/GSAP/FFmpeg motion and showcase videos uniting CRT hardware (adamnolle.com) and cobalt sky brutalism (webworldwide.online), high-density 260-col ASCII, fine-pitch 960x540 IGN dithering, and Apple HIG / WCAG alignment and fit discipline. Built on the HyperFrames/Playwright/FFmpeg pipeline from aaitor/skill-video-studio. Use when creating product launch videos, motion studies, terminal/UI walkthroughs, or kinetic ASCII/dither films.
+description: Authored, deterministic 60fps HTML/GSAP/FFmpeg motion, YouTube, and product showcase videos uniting CRT hardware (adamnolle.com) and cobalt sky brutalism (webworldwide.online), high-density ASCII, fine-pitch 960x540 IGN dithering, deterministic multi-physics (water, air/particles, fire/smoke, soft/rigid bodies), animated graphs/glyphs, and Apple HIG / WCAG alignment and fit discipline. Built on the HyperFrames/Playwright/FFmpeg pipeline from aaitor/skill-video-studio. Use when creating product launch videos, YouTube explainers/charts, motion studies, terminal/UI walkthroughs, or kinetic ASCII/dither/physics films.
 ---
 
 # Design Video
@@ -20,10 +20,10 @@ Produce gallery-grade, deterministic HTML/GSAP/FFmpeg videos where every frame r
    - **World A (`adamnolle.com` CRT Hardware):** `#f0f0f0` archival scanline paper, `#050505`/`#000000` CRT screen, `#e8e8e8` ink, `#00ff00` phosphor green (deep `#0e4f1c`/`#1ca332` shadow ramp in dense ASCII; `#207718` on light paper).
    - **World B (`webworldwide.online` Cobalt Sky & Navy Ink):** `#eef3fb` warm paper, `#1e68f0`/`#1450c8`/`#a8c8f0` cobalt sky stops, `#0e2960` navy ink, and restrained `#ec5a2b` cherry for a single italic word or grazing rim.
    - Never bleed `#00ff00` phosphor across `#1e68f0` cobalt scenes.
-4. **High-Density Symmetric ASCII & Fine-Pitch IGN Dithering:**
-   - **ASCII:** Use `240–280` column grids with a clean symmetric ramp (`"  ·.:-=+*#%@"`) via a pre-baked multi-tint glyph atlas, animated contour waves, and z-buffered 3D geometry—avoiding jagged alphabet-soup characters and flat `$$$$` blocks.
-   - **Dithering:** Render at `960×540` (`2×2` screen pixels) with Interleaved Gradient Noise (IGN) across 6–7 perceptually graded palette stops—eliminating blocky `4×4` sprites and repetitive checkerboard plaid.
-   - Read [references/ascii-and-dithering.md](references/ascii-and-dithering.md) for exact shaders, ramps, and CRT hardware recipes.
+4. **High-Density Symmetric ASCII, Multi-Physics & YouTube/Product Graphics:**
+   - **ASCII & IGN Dithering:** Use `240–280` column grids with `"  ·.:-=+*#%@"` via pre-baked glyph atlases and `960×540` IGN dithering across 6–7 graded stops.
+   - **Deterministic Physics & Data Motion:** Pre-simulate water PDEs, Kármán air particles, buoyancy fire/smoke plumes, and spring-mass soft/rigid bodies into startup `Float32Array` snapshots; pair with monotone SVG spline graphs, optical glyphs, and kinetic callouts for YouTube and product videos.
+   - Read [references/ascii-and-dithering.md](references/ascii-and-dithering.md) for shaders, multi-physics solvers, and CRT hardware, and [references/youtube-product-graphics.md](references/youtube-product-graphics.md) for animated charts, optical glyphs, diagrams, and YouTube storytelling systems.
 
 ## Production workflow
 
