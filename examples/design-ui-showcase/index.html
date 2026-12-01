@@ -1,0 +1,1425 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Edition 05 — Multi-Physics, ASCII &amp; IGN Dithering</title>
+    <link rel="stylesheet" href="fonts.css" />
+    <script src="gsap.min.js"></script>
+    <style>
+      :root {
+        --paper: #eef3fb;
+        --sky: #1e68f0;
+        --sky-deep: #1450c8;
+        --navy: #0e2960;
+        --navy-soft: #2a4a90;
+        --cherry: #ec5a2b;
+        --cherry-strong: #b04708;
+
+        --archival: #f0f0f0;
+        --void: #050505;
+        --screen: #000000;
+        --ink-light: #e8e8e8;
+        --phosphor: #00ff00;
+        --phosphor-ink: #207718;
+
+        --font-display: "Instrument Serif", Georgia, serif;
+        --font-sans: "Archivo", system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, monospace;
+      }
+
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+
+      html, body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--paper);
+        color: var(--navy);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .fill { position: absolute; inset: 0; }
+
+      .pixel-canvas {
+        width: 1920px;
+        height: 1080px;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+
+      .display {
+        font-family: var(--font-display);
+        font-weight: 400;
+        font-synthesis: none;
+        letter-spacing: -0.022em;
+        line-height: 0.94;
+      }
+
+      .serif-italic { font-style: italic; }
+
+      .line-mask {
+        display: block;
+        overflow: hidden;
+        padding-bottom: 0.18em;
+        margin-bottom: -0.18em;
+      }
+
+      .line-inner { display: block; }
+
+      .eyebrow {
+        font-family: var(--font-sans);
+        font-size: 20px;
+        font-weight: 600;
+        font-stretch: 82%;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .quiet-caption {
+        font-family: var(--font-sans);
+        font-size: 28px;
+        font-weight: 400;
+        line-height: 1.4;
+      }
+
+      /* ── SCENE 1 (0.0 -> 3.6s): World B Cloud Paper + Fluted Torus ─────────────────── */
+      #s1 { background: var(--paper); color: var(--navy); z-index: 2; }
+      #s1-copy { position: absolute; left: 120px; top: 196px; width: 780px; z-index: 4; }
+      #s1-eyebrow { color: var(--cherry-strong); }
+      #s1-title { font-size: 184px; margin-top: 26px; color: var(--navy); }
+      #s1-rule { margin-top: 42px; width: 440px; height: 2px; background: var(--navy); transform-origin: left center; }
+      #s1-caption { margin-top: 24px; color: var(--navy-soft); max-width: 460px; }
+
+      /* ── SCENE 2 (3.6 -> 7.3s): 256x110 Air & Particle Karman Wake (ASCII) ───────────── */
+      #s2 { background: var(--void); color: var(--ink-light); z-index: 4; }
+      #s2-scrim {
+        position: absolute; left: 0; top: 0; bottom: 0; width: 760px; z-index: 3; pointer-events: none;
+        background: linear-gradient(90deg, rgba(5,5,5,0.92) 0%, rgba(5,5,5,0.70) 60%, rgba(5,5,5,0) 100%);
+      }
+      #s2-copy { position: absolute; left: 120px; top: 210px; width: 640px; z-index: 5; }
+      #s2-eyebrow { color: var(--phosphor); }
+      #s2-title { font-size: 162px; margin-top: 24px; color: var(--ink-light); }
+      #s2-caption { margin-top: 28px; color: rgba(232,232,232,0.82); max-width: 440px; }
+
+      /* ── SCENE 3 (7.3 -> 11.0s): 256x110 Shallow-Water PDE Physics (ASCII) ───────────── */
+      #s3 { background: var(--void); color: var(--ink-light); z-index: 6; }
+      #s3-scrim {
+        position: absolute; left: 0; top: 0; bottom: 0; width: 740px; z-index: 3; pointer-events: none;
+        background: linear-gradient(90deg, rgba(5,5,5,0.94) 0%, rgba(5,5,5,0.72) 60%, rgba(5,5,5,0) 100%);
+      }
+      #s3-copy { position: absolute; left: 120px; top: 224px; width: 620px; z-index: 5; }
+      #s3-eyebrow { color: var(--phosphor); }
+      #s3-title { font-size: 164px; margin-top: 24px; color: var(--ink-light); }
+      #s3-caption { margin-top: 28px; color: rgba(232,232,232,0.82); max-width: 440px; }
+
+      /* ── SCENE 4 (11.0 -> 14.8s): Dual Water — Cobalt IGN + ASCII Optical Lens ──────── */
+      #s4 { background: var(--sky-deep); color: #ffffff; z-index: 8; }
+      #s4-scrim {
+        position: absolute; left: 0; right: 0; bottom: 0; height: 280px; z-index: 4; pointer-events: none;
+        background: linear-gradient(0deg, rgba(7, 22, 58, 0.90) 0%, rgba(7, 22, 58, 0.54) 54%, rgba(7, 22, 58, 0) 100%);
+      }
+      #s4-copy {
+        position: absolute; left: 120px; bottom: 92px; right: 120px;
+        display: flex; align-items: flex-end; justify-content: space-between; z-index: 5;
+      }
+      #s4-title { font-size: 112px; color: #ffffff; }
+      #s4-coords {
+        font-family: var(--font-mono); font-size: 20px; font-weight: 600;
+        letter-spacing: 0.08em; color: rgba(255,255,255,0.94); padding-bottom: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* ── SCENE 5 (14.8 -> 18.6s): Fire & Smoke Buoyancy Plume (960x540 IGN + Embers) ─── */
+      #s5 { background: #07070a; color: var(--ink-light); z-index: 10; }
+      #s5-scrim {
+        position: absolute; left: 0; top: 0; bottom: 0; width: 760px; z-index: 3; pointer-events: none;
+        background: linear-gradient(90deg, rgba(7,7,10,0.92) 0%, rgba(7,7,10,0.62) 60%, rgba(7,7,10,0) 100%);
+      }
+      #s5-copy { position: absolute; left: 120px; top: 224px; width: 660px; z-index: 5; }
+      #s5-eyebrow { color: #ff8e6b; }
+      #s5-title { font-size: 168px; margin-top: 24px; color: #fff6f0; }
+      #s5-caption { margin-top: 28px; color: rgba(244,238,234,0.84); max-width: 450px; }
+
+      /* ── SCENE 6 (18.6 -> 22.4s): Hard & Soft-Body Physics (World B IGN + Lattice) ──── */
+      #s6 { background: var(--paper); color: var(--navy); z-index: 12; }
+      #s6-copy { position: absolute; left: 120px; top: 196px; width: 660px; z-index: 5; }
+      #s6-eyebrow { color: var(--cherry-strong); }
+      #s6-title { font-size: 164px; margin-top: 24px; color: var(--navy); }
+      #s6-caption { margin-top: 28px; color: var(--navy-soft); max-width: 440px; }
+
+      /* ── SCENE 7 (22.4 -> 26.5s): adamnolle.com CRT Terminal + 2x2 Live Physics Quad ──── */
+      #s7 {
+        background: var(--archival); color: #000000; z-index: 14;
+        background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0.028) 0px, rgba(0,0,0,0.028) 1px, transparent 1px, transparent 4px);
+      }
+      #s7-nav {
+        position: absolute; left: 160px; right: 160px; top: 66px; height: 60px;
+        background: #ffffff; border: 2px solid #000000; box-shadow: 6px 6px 0 rgba(0,0,0,0.18);
+        padding: 0 26px; display: flex; align-items: center; justify-content: space-between; z-index: 4;
+      }
+      .nav-brand-group { display: flex; align-items: center; gap: 24px; }
+      .adam-mark { width: 28px; height: 28px; background: #000000; position: relative; }
+      .adam-mark::after { content: ""; position: absolute; left: 4px; right: 4px; bottom: 5px; height: 4px; background: var(--phosphor); }
+      .nav-links { font-family: var(--font-mono); font-size: 18px; font-weight: 700; letter-spacing: 0.08em; color: #000000; }
+      .nav-right { font-family: var(--font-mono); font-size: 17px; font-weight: 700; color: var(--phosphor-ink); }
+
+      #crt-chassis {
+        position: absolute; left: 160px; top: 158px; width: 1600px; height: 846px;
+        background: var(--screen); border: 2px solid #000000; box-shadow: 14px 14px 0 rgba(0,0,0,0.18);
+        display: flex; flex-direction: column; overflow: hidden; z-index: 4;
+      }
+      .crt-scanlines {
+        position: absolute; inset: 0;
+        background: repeating-linear-gradient(0deg, rgba(255,255,255,0.022) 0px, rgba(255,255,255,0.022) 1px, transparent 1px, transparent 4px);
+        pointer-events: none; z-index: 5;
+      }
+      #crt-top-bar {
+        height: 48px; padding: 0 26px; display: flex; align-items: center; gap: 18px;
+        border-bottom: 1px solid rgba(255,255,255,0.14);
+      }
+      .crt-power-led { width: 14px; height: 14px; background: var(--phosphor); flex-shrink: 0; }
+      .crt-triple-rules { flex: 1; height: 13px; display: flex; flex-direction: column; justify-content: space-between; }
+      .crt-triple-rules span { display: block; height: 1px; background: rgba(255,255,255,0.36); }
+
+      #crt-interior {
+        flex: 1; padding: 48px 56px; display: grid; grid-template-columns: 740px 688px; gap: 56px;
+        align-items: center; position: relative; z-index: 2;
+      }
+      #crt-left { font-family: var(--font-mono); color: var(--phosphor); display: flex; flex-direction: column; gap: 24px; }
+      .crt-title-serif {
+        font-family: var(--font-display); font-size: 86px; font-weight: 400; font-synthesis: none;
+        line-height: 0.94; letter-spacing: -0.02em; color: #ffffff;
+      }
+      .crt-sub-mono { font-size: 17px; letter-spacing: 0.08em; color: rgba(232,232,232,0.72); text-transform: uppercase; }
+      .crt-prompt-row {
+        display: flex; align-items: center; gap: 14px; font-size: 23px; font-weight: 600;
+        padding: 16px 0; border-top: 1px solid rgba(0,255,0,0.28); border-bottom: 1px solid rgba(0,255,0,0.28);
+      }
+      .crt-type { display: inline-block; overflow: hidden; white-space: nowrap; width: 35ch; color: #ffffff; vertical-align: bottom; }
+      .crt-cursor { display: inline-block; width: 13px; height: 26px; background: var(--phosphor); }
+      .crt-progress-row { display: flex; align-items: center; gap: 16px; font-size: 20px; color: var(--ink-light); }
+      #crt-spinner { color: var(--phosphor); width: 20px; font-weight: 700; }
+      #crt-bar { color: var(--phosphor); }
+      .crt-log { display: flex; flex-direction: column; gap: 11px; font-size: 20px; color: var(--phosphor); }
+      .crt-log-line { display: flex; gap: 16px; }
+      .crt-log-line span.dim { color: rgba(232,232,232,0.78); }
+      .crt-actions { margin-top: 10px; display: flex; gap: 20px; }
+      #btn-export { background: var(--phosphor); color: #000000; padding: 14px 28px; font-family: var(--font-mono); font-size: 18px; font-weight: 700; letter-spacing: 0.06em; }
+      #btn-www { background: transparent; color: #ffffff; border: 2px solid #ffffff; padding: 12px 26px; font-family: var(--font-mono); font-size: 18px; font-weight: 700; letter-spacing: 0.06em; }
+
+      /* 2x2 Multi-Physics Quad Monitor inside CRT Right */
+      #crt-quad {
+        display: grid;
+        grid-template-columns: 338px 338px;
+        gap: 12px;
+      }
+      .quad-cell {
+        border: 1px solid rgba(0, 255, 0, 0.30);
+        background: #020402;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .quad-head {
+        height: 32px; padding: 0 12px; border-bottom: 1px solid rgba(0, 255, 0, 0.22);
+        display: flex; align-items: center; justify-content: space-between;
+        font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; color: rgba(232,232,232,0.82);
+      }
+      .quad-canvas-ign { width: 336px; height: 280px; image-rendering: pixelated; display: block; }
+      .quad-canvas-hi { width: 336px; height: 280px; display: block; }
+
+      /* ── SCENE 8 (26.5 -> 30.0s): Serene Finale ────────────────────────────────────── */
+      #s8 { background: var(--paper); color: var(--navy); z-index: 16; }
+      #s8-center {
+        position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+        justify-content: center; text-align: center; padding-bottom: 150px; z-index: 4;
+      }
+      #s8-eyebrow { color: var(--cherry-strong); }
+      #s8-title { font-size: 172px; margin-top: 24px; color: var(--navy); max-width: 1420px; }
+      #s8-rule { margin-top: 44px; width: 520px; height: 2px; background: var(--navy); }
+      #s8-links { margin-top: 26px; font-family: var(--font-sans); font-size: 26px; font-weight: 600; letter-spacing: 0.02em; color: var(--navy); display: flex; gap: 28px; }
+
+      #curtain-wrap { position: absolute; inset: 0; pointer-events: none; z-index: 45; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="30" data-width="1920" data-height="1080" data-fps="60">
+      <audio id="bgm" class="clip" src="bgm.mp3" data-start="0" data-duration="30" data-track-index="9" data-volume="0.92"></audio>
+
+      <!-- S1 (0 -> 3.6s): Cloud Paper + 960x540 IGN Toroid -->
+      <div id="s1" class="clip fill" data-start="0" data-duration="3.6" data-track-index="0">
+        <canvas id="c-s1" class="fill pixel-canvas" width="960" height="540" data-layout-allow-overflow></canvas>
+        <div id="s1-copy">
+          <div id="s1-eyebrow" class="eyebrow">ADAMNOLLE × WEBWORLDWIDE</div>
+          <h1 id="s1-title" class="display">
+            <span class="line-mask" data-layout-allow-overflow><span id="s1-l1" class="line-inner" data-layout-allow-occlusion>Craft,</span></span>
+            <span class="line-mask" data-layout-allow-overflow><span id="s1-l2" class="line-inner serif-italic" style="color: var(--cherry)" data-layout-allow-occlusion>measured</span></span>
+            <span class="line-mask" data-layout-allow-overflow><span id="s1-l3" class="line-inner" data-layout-allow-occlusion>in light.</span></span>
+          </h1>
+          <div id="s1-rule"></div>
+          <p id="s1-caption" class="quiet-caption">Filmic dithering, kinetic ASCII, and deterministic physics.</p>
+        </div>
+      </div>
+
+      <!-- S2 (3.6 -> 7.3s): 256x110 Air & Particle Physics (ASCII Karman Vortex Street) -->
+      <div id="s2" class="clip fill" data-start="3.6" data-duration="3.7" data-track-index="1">
+        <canvas id="c-s2" class="fill" width="1920" height="1080" data-layout-allow-overflow></canvas>
+        <div id="s2-scrim" data-layout-ignore></div>
+        <div id="s2-copy">
+          <div id="s2-eyebrow" class="eyebrow">02 / AERODYNAMICS &amp; PARTICLES</div>
+          <h2 id="s2-title" class="display">
+            <span class="line-mask" data-layout-allow-overflow><span id="s2-l1" class="line-inner" data-layout-allow-occlusion>Air,</span></span>
+            <span class="line-mask" data-layout-allow-overflow><span id="s2-l2" class="line-inner serif-italic" style="color: var(--phosphor)" data-layout-allow-occlusion>braided</span></span>
+            <span class="line-mask" data-layout-allow-overflow><span id="s2-l3" class="line-inner" data-layout-allow-occlusion>in flow.</span></span>
+          </h2>
+          <p id="s2-caption" class="quiet-caption">Two thousand curl-advected tracers streaming through a vortex wake.</p>
+        </div>
+      </div>
+
+      <!-- S3 (7.3 -> 11.0s): 256x110 Shallow-Water PDE Physics (ASCII) -->
+      <div id="s3" class="clip fill" data-start="7.3" data-duration="3.7" data-track-index="2">
+        <canvas id="c-s3" class="fill" width="1920" height="1080" data-layout-allow-overflow></canvas>
+        <div id="s3-scrim" data-layout-ignore></div>
+        <div id="s3-copy">
+          <div id="s3-eyebrow" class="eyebrow">03 / SHALLOW-WATER PDE</div>
+          <h2 id="s3-title" class="display">
+            <span class="line-mask" data-layout-allow-overflow><span id="s3-l1" class="line-inner" data-layout-allow-occlusion>Fluid,</span></span>
+            <span class="line-mask" data-layout-allow-overflow><span id="s3-l2" class="line-inner serif-italic" style="color: var(--phosphor)" data-layout-allow-occlusion>simulated</span></span>
+            <span class="line-mask" data-layout-allow-overflow><span id="s3-l3" class="line-inner" data-layout-allow-occlusion>live.</span></span>
+          </h2>
+          <p id="s3-caption" class="quiet-caption">Two-dimensional wave equation ripples with specular Fresnel glints.</p>
+        </div>
+      </div>
+
+      <!-- S4 (11.0 -> 14.8s): Dual Water — Cobalt IGN + Dense ASCII Aperture Lens -->
+      <div id="s4" class="clip fill" data-start="11.0" data-duration="3.8" data-track-index="3">
+        <canvas id="c-s4" class="fill pixel-canvas" width="960" height="540" data-layout-allow-overflow></canvas>
+        <canvas id="c-s4-lens" class="fill" width="1920" height="1080" data-layout-allow-overflow></canvas>
+        <div id="s4-scrim" data-layout-ignore></div>
+        <div id="s4-copy">
+          <h2 id="s4-title" class="display">Refraction, <span class="serif-italic" style="color: #ffd3c4">quantized.</span></h2>
+          <div id="s4-coords">OPTICAL LENS · X +0.00 Y +0.00</div>
+        </div>
+      </div>
+
+      <!-- S5 (14.8 -> 18.6s): Fire & Smoke Buoyancy Simulation (960x540 IGN + ASCII Sparks) -->
+      <div id="s5" class="clip fill" data-start="14.8" data-duration="3.8" data-track-index="4">
+        <canvas id="c-s5" class="fill pixel-canvas" width="960" height="540" data-layout-allow-overflow></canvas>
+        <canvas id="c-s5-sparks" class="fill" width="1920" height="1080" data-layout-allow-overflow></canvas>
+        <div id="s5-scrim" data-layout-ignore></div>
+        <div id="s5-copy">
+          <div id="s5-eyebrow" class="eyebrow">05 / BUOYANCY &amp; SMOKE</div>
+          <h2 id="s5-title" class="display">
+            <span class="line-mask" data-layout-allow-overflow><span id="s5-l1" class="line-inner" data-layout-allow-occlusion>Heat,</span></span>
+            <span class="line-mask" data-layout-allow-overflow><span id="s5-l2" class="line-inner serif-italic" style="color: #ff9c78" data-layout-allow-occlusion>rising</span></span>
+            <span class="line-mask" data-layout-allow-overflow><span id="s5-l3" class="line-inner" data-layout-allow-occlusion>cleanly.</span></span>
+          </h2>
+          <p id="s5-caption" class="quiet-caption">Thermal Eulerian convection, rolling soot plumes, and ember sparks.</p>
+        </div>
+      </div>
+
+      <!-- S6 (18.6 -> 22.4s): Hard & Soft-Body Physics (Spring-Mass + Rigid Spheres/Box in IGN) -->
+      <div id="s6" class="clip fill" data-start="18.6" data-duration="3.8" data-track-index="5">
+        <canvas id="c-s6" class="fill pixel-canvas" width="960" height="540" data-layout-allow-overflow></canvas>
+        <canvas id="c-s6-vec" class="fill" width="1920" height="1080" data-layout-allow-overflow></canvas>
+        <div id="s6-copy">
+          <div id="s6-eyebrow" class="eyebrow">06 / HARD &amp; SOFT-BODY</div>
+          <h2 id="s6-title" class="display">
+            <span class="line-mask" data-layout-allow-overflow><span id="s6-l1" class="line-inner" data-layout-allow-occlusion>Mass,</span></span>
+            <span class="line-mask" data-layout-allow-overflow><span id="s6-l2" class="line-inner serif-italic" style="color: var(--cherry)" data-layout-allow-occlusion>yielding</span></span>
+            <span class="line-mask" data-layout-allow-overflow><span id="s6-l3" class="line-inner" data-layout-allow-occlusion>on impact.</span></span>
+          </h2>
+          <p id="s6-caption" class="quiet-caption">Spring-damper soft lattice deformed by falling rigid spheres and blocks.</p>
+        </div>
+      </div>
+
+      <!-- S7 (22.4 -> 26.5s): Clean adamnolle.com CRT Terminal + Live 4-Physics Monitor -->
+      <div id="s7" class="clip fill" data-start="22.4" data-duration="4.1" data-track-index="6">
+        <div id="s7-nav">
+          <div class="nav-brand-group">
+            <div class="adam-mark"></div>
+            <div class="nav-links">PROJECTS &nbsp;|&nbsp; TERMINAL &nbsp;|&nbsp; WEBWORLDWIDE</div>
+          </div>
+          <div class="nav-right">60FPS · MASTER</div>
+        </div>
+        <div id="crt-chassis">
+          <div class="crt-scanlines"></div>
+          <div id="crt-top-bar">
+            <span class="crt-power-led"></span>
+            <div class="crt-triple-rules"><span></span><span></span><span></span></div>
+          </div>
+          <div id="crt-interior">
+            <div id="crt-left">
+              <div>
+                <div class="crt-sub-mono">STUDIO EDITION // 05</div>
+                <div class="crt-title-serif">Design <span class="serif-italic" style="color: var(--phosphor)">Terminal</span></div>
+              </div>
+              <div class="crt-prompt-row">
+                <span style="color: var(--phosphor)">&gt;</span>
+                <span id="crt-type" class="crt-type" data-layout-allow-overflow>design-video render --60fps --phys</span>
+                <span id="crt-cursor" class="crt-cursor"></span>
+              </div>
+              <div class="crt-progress-row">
+                <span id="crt-spinner">⠋</span>
+                <span>SOLVING</span>
+                <span id="crt-bar">[░░░░░░░░░░░░░░░░░░░░]</span>
+                <span id="crt-pct">000%</span>
+              </div>
+              <div class="crt-log">
+                <div id="cl1" class="crt-log-line"><span>&gt;</span><span class="dim">240×135 shallow-water + Kármán air tracers</span></div>
+                <div id="cl2" class="crt-log-line"><span>&gt;</span><span class="dim">Buoyancy fire/smoke + 9×7 spring-mass body</span></div>
+                <div id="cl3" class="crt-log-line"><span>✓</span><span>Master ready · 1920×1080 · -16.0 LUFS</span></div>
+              </div>
+              <div class="crt-actions">
+                <div id="btn-export">EXPORT MASTER</div>
+                <div id="btn-www">WEB WORLD WIDE</div>
+              </div>
+            </div>
+
+            <div id="crt-quad">
+              <div class="quad-cell">
+                <div class="quad-head"><span>01 / WATER IGN</span><span style="color: var(--phosphor)">PDE</span></div>
+                <canvas id="q-water" class="quad-canvas-ign" width="168" height="140"></canvas>
+              </div>
+              <div class="quad-cell">
+                <div class="quad-head"><span>02 / AIR WAKE</span><span style="color: var(--phosphor)">ASCII</span></div>
+                <canvas id="q-air" class="quad-canvas-hi" width="336" height="280"></canvas>
+              </div>
+              <div class="quad-cell">
+                <div class="quad-head"><span>03 / FIRE + SMOKE</span><span style="color: #ff9c78">IGN</span></div>
+                <canvas id="q-fire" class="quad-canvas-ign" width="168" height="140"></canvas>
+              </div>
+              <div class="quad-cell">
+                <div class="quad-head"><span>04 / SOFT + RIGID</span><span style="color: var(--phosphor)">SIM</span></div>
+                <canvas id="q-soft" class="quad-canvas-hi" width="336" height="280"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- S8 (26.5 -> 30.0s): Serene Finale -->
+      <div id="s8" class="clip fill" data-start="26.5" data-duration="3.5" data-track-index="7">
+        <canvas id="c-s8" class="fill pixel-canvas" width="960" height="540" data-layout-allow-overflow></canvas>
+        <div id="s8-center">
+          <div id="s8-eyebrow" class="eyebrow">DESIGN-UI × DESIGN-VIDEO</div>
+          <h2 id="s8-title" class="display">
+            <span class="line-mask" data-layout-allow-overflow><span id="s8-l1" class="line-inner" data-layout-allow-occlusion>Beauty that <span class="serif-italic" style="color: var(--cherry)">survives</span></span></span>
+            <span class="line-mask" data-layout-allow-overflow><span id="s8-l2" class="line-inner" data-layout-allow-occlusion>motion.</span></span>
+          </h2>
+          <div id="s8-rule"></div>
+          <div id="s8-links">
+            <span>adamnolle.com</span>
+            <span style="color: var(--cherry-strong)">·</span>
+            <span>webworldwide.online</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="curtain-wrap" class="clip fill" data-start="0" data-duration="30" data-track-index="8" data-layout-ignore>
+        <canvas id="c-curtain" class="fill pixel-canvas" width="960" height="540" data-layout-ignore data-layout-allow-overflow></canvas>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const TOTAL = 30.0;
+        const RAMP = "  ·.:-=+*#%@";
+        const BRAILLE = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏";
+
+        const PAL_SKY_LIGHT = [
+          [14, 41, 96], [20, 80, 200], [30, 104, 240], [104, 158, 245],
+          [168, 200, 240], [220, 233, 250], [238, 243, 251],
+        ];
+        const PAL_COBALT = [
+          [7, 22, 58], [14, 41, 96], [20, 80, 200], [30, 104, 240],
+          [92, 150, 244], [168, 200, 240], [255, 255, 255],
+        ];
+        const PAL_FIRE = [
+          [7, 7, 10], [28, 32, 44], [64, 42, 44], [168, 44, 24],
+          [236, 90, 43], [249, 174, 76], [255, 244, 220],
+        ];
+        const PAL_SOFT = [
+          [14, 41, 96], [20, 80, 200], [30, 104, 240], [72, 134, 244],
+          [136, 182, 245], [196, 220, 250], [255, 255, 255],
+        ];
+        const PAL_CRT_WATER = [
+          [0, 0, 0], [5, 24, 8], [11, 56, 18], [20, 118, 36],
+          [0, 205, 0], [0, 255, 0], [220, 255, 225],
+        ];
+
+        const C_PAPER = [238, 243, 251];
+        const C_CHERRY = [236, 90, 43];
+        const C_VOID = [5, 5, 5];
+        const C_PHOSPHOR = [0, 255, 0];
+        const C_FIRE_DARK = [7, 7, 10];
+
+        function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+        function smoothstep(e0, e1, x) {
+          const t = clamp((x - e0) / (e1 - e0), 0, 1);
+          return t * t * (3 - 2 * t);
+        }
+        function ign(x, y) {
+          const f = 52.9829189 * ((0.06711056 * x + 0.00583715 * y) % 1);
+          return f - Math.floor(f);
+        }
+        function ditherPalette(scalar, x, y, palette) {
+          const n = palette.length - 1;
+          const sc = clamp(scalar, 0, 1) * n;
+          const base = Math.floor(sc);
+          return (sc - base) > ign(x, y) ? palette[Math.min(n, base + 1)] : palette[base];
+        }
+        function putRGB(data, idx, rgb, a = 255) {
+          data[idx] = rgb[0]; data[idx + 1] = rgb[1]; data[idx + 2] = rgb[2]; data[idx + 3] = a;
+        }
+
+        // ── Pre-baked Supersampled Glyph Atlases ────────────────────────────────────────
+        function createAtlas(colors, cellW, cellH, fontSpec) {
+          const canvas = document.createElement("canvas");
+          canvas.width = RAMP.length * cellW;
+          canvas.height = colors.length * cellH;
+          const ctx = canvas.getContext("2d");
+          ctx.font = fontSpec;
+          ctx.textBaseline = "middle";
+          ctx.textAlign = "center";
+          for (let ci = 0; ci < colors.length; ci++) {
+            ctx.fillStyle = colors[ci];
+            for (let gi = 0; gi < RAMP.length; gi++) {
+              const ch = RAMP[gi];
+              if (ch === " ") continue;
+              ctx.fillText(ch, gi * cellW + cellW * 0.5, ci * cellH + cellH * 0.52);
+            }
+          }
+          return canvas;
+        }
+        const ACW = 8, ACH = 10;
+        const ATLAS_CRT = createAtlas(
+          ["#08240d", "#0e4f1c", "#1ca332", "#00ff00", "#c8ffd0", "#ffffff"],
+          ACW, ACH, '500 9.5px "JetBrains Mono", monospace'
+        );
+        const ATLAS_BLUE = createAtlas(
+          ["#2b62c8", "#6fa8f5", "#a8c8f0", "#ffffff", "#ec5a2b"],
+          ACW, ACH, '600 9.5px "JetBrains Mono", monospace'
+        );
+        const ATLAS_FIRE = createAtlas(
+          ["#6e2c1b", "#ec5a2b", "#f9ae4c", "#fff4dc"],
+          ACW, ACH, '600 9.5px "JetBrains Mono", monospace'
+        );
+
+        // ── 1) Deterministic 2D Shallow-Water Wave PDE (240x135 @ 30Hz -> 8s) ─────────────
+        const SW = 240, SH = 135, W_FPS = 30, W_STEPS = 240;
+        const waterFrames = new Array(W_STEPS);
+        (function initWaterSim() {
+          let prev = new Float32Array(SW * SH), curr = new Float32Array(SW * SH), next = new Float32Array(SW * SH);
+          function drop(cxNorm, cyNorm, radius, amp) {
+            const cx = cxNorm * SW, cy = cyNorm * SH, r = radius * 1.5, r2 = r * r;
+            for (let y = Math.max(1, Math.floor(cy - r)); y <= Math.min(SH - 2, Math.ceil(cy + r)); y++) {
+              for (let x = Math.max(1, Math.floor(cx - r)); x <= Math.min(SW - 2, Math.ceil(cx + r)); x++) {
+                const dx = x - cx, dy = y - cy, d2 = dx * dx + dy * dy;
+                if (d2 < r2) {
+                  const w = Math.cos(Math.sqrt(d2) / r * Math.PI * 0.5);
+                  curr[y * SW + x] += amp * w * w;
+                }
+              }
+            }
+          }
+          const drops = [
+            [0, 0.62, 0.45, 5.5, 2.2], [18, 0.44, 0.30, 4.5, 1.9], [38, 0.74, 0.65, 5.0, 2.1],
+            [58, 0.54, 0.52, 6.0, 2.4], [78, 0.34, 0.68, 4.2, 1.8], [98, 0.78, 0.34, 5.2, 2.0],
+            [120, 0.58, 0.48, 5.8, 2.3], [144, 0.42, 0.28, 4.6, 1.9], [168, 0.72, 0.66, 5.0, 2.1],
+            [192, 0.60, 0.42, 5.6, 2.2], [216, 0.46, 0.72, 4.5, 1.9],
+          ];
+          let dIdx = 0;
+          drop(0.65, 0.48, 6.0, 2.0); drop(0.45, 0.60, 4.5, 1.6);
+          const c2 = 0.21, damp = 0.992;
+          for (let step = 0; step < W_STEPS; step++) {
+            while (dIdx < drops.length && drops[dIdx][0] === step) {
+              const [, x, y, r, a] = drops[dIdx++]; drop(x, y, r, a);
+            }
+            for (let y = 1; y < SH - 1; y++) {
+              const row = y * SW;
+              for (let x = 1; x < SW - 1; x++) {
+                const i = row + x;
+                const lap = curr[i - 1] + curr[i + 1] + curr[i - SW] + curr[i + SW] - 4.0 * curr[i];
+                next[i] = (2.0 * curr[i] - prev[i] + c2 * lap) * damp;
+              }
+            }
+            for (let x = 0; x < SW; x++) { next[x] = next[SW + x]; next[(SH - 1) * SW + x] = next[(SH - 2) * SW + x]; }
+            for (let y = 0; y < SH; y++) { next[y * SW] = next[y * SW + 1]; next[y * SW + SW - 1] = next[y * SW + SW - 2]; }
+            waterFrames[step] = new Float32Array(next);
+            const tmp = prev; prev = curr; curr = next; next = tmp;
+          }
+        })();
+
+        function sampleWater(uNorm, vNorm, simTime) {
+          const fStep = clamp(simTime * W_FPS, 0, W_STEPS - 1.001);
+          const s0 = Math.floor(fStep), s1 = Math.min(W_STEPS - 1, s0 + 1), ft = fStep - s0;
+          const f0 = waterFrames[s0], f1 = waterFrames[s1];
+          const fx = clamp(uNorm, 0, 0.999) * (SW - 1), fy = clamp(vNorm, 0, 0.999) * (SH - 1);
+          const x0 = Math.floor(fx), x1 = Math.min(SW - 1, x0 + 1), y0 = Math.floor(fy), y1 = Math.min(SH - 1, y0 + 1);
+          const wx = fx - x0, wy = fy - y0, omx = 1 - wx, omy = 1 - wy;
+          const xl = Math.max(0, x0 - 1), xr = Math.min(SW - 1, x1 + 1);
+          const yu = Math.max(0, y0 - 1), yd = Math.min(SH - 1, y1 + 1);
+
+          function sf(buf) {
+            const h00 = buf[y0 * SW + x0], h10 = buf[y0 * SW + x1], h01 = buf[y1 * SW + x0], h11 = buf[y1 * SW + x1];
+            const h = (h00 * omx + h10 * wx) * omy + (h01 * omx + h11 * wx) * wy;
+            const gx = (((h10 - buf[y0 * SW + xl]) * omx + (buf[y0 * SW + xr] - h00) * wx) * omy +
+                        ((h11 - buf[y1 * SW + xl]) * omx + (buf[y1 * SW + xr] - h01) * wx) * wy) * 0.5;
+            const gy = (((h01 - buf[yu * SW + x0]) * omx + (h11 - buf[yu * SW + x1]) * wx) * omy +
+                        ((buf[yd * SW + x0] - h00) * omx + (buf[yd * SW + x1] - h10) * wx) * wy) * 0.5;
+            return { h, gx, gy };
+          }
+          const a = sf(f0), b = sf(f1);
+          return { h: a.h * (1 - ft) + b.h * ft, gx: a.gx * (1 - ft) + b.gx * ft, gy: a.gy * (1 - ft) + b.gy * ft };
+        }
+
+        function shadeWater(uNorm, vNorm, simTime) {
+          const { h, gx, gy } = sampleWater(uNorm, vNorm, simTime);
+          const nx = -gx * 3.8, ny = -gy * 3.8, nz = 1.0, nl = Math.hypot(nx, ny, nz);
+          const ux = nx / nl, uy = ny / nl, uz = nz / nl;
+          const diff = clamp(ux * 0.48 + uy * -0.52 + uz * 0.70, 0, 1);
+          const spec = Math.pow(clamp(ux * 0.25 + uy * -0.28 + uz * 0.92, 0, 1), 16.0);
+          const crest = clamp(h * 0.45 + 0.38, 0, 1);
+          return { lum: clamp(diff * 0.52 + crest * 0.28 + spec * 0.55, 0, 0.999), spec, crest: clamp(h, -1, 1) };
+        }
+
+        // ── 2) Deterministic Aerodynamic Air + Particle Wake Solver (1600 particles @ 30Hz) ─
+        const A_STEPS = 160, A_FPS = 30, NUM_P = 1400;
+        const CYL_X = 0.46, CYL_Y = 0.50, CYL_R = 0.088;
+        const airFrames = new Array(A_STEPS);
+        function airVelocity(x, y, simT) {
+          // Potential flow past a cylinder at (CYL_X, CYL_Y) + shedding alternating Karman vortices
+          const dx = x - CYL_X, dy = (y - CYL_Y) * 0.5625;
+          const r2 = Math.max(0.0004, dx * dx + dy * dy);
+          const R2 = CYL_R * CYL_R;
+          let vx = 0.42 * (1.0 - (R2 * (dx * dx - dy * dy)) / (r2 * r2));
+          let vy = 0.42 * (-2.0 * R2 * dx * dy) / (r2 * r2) * 1.7778;
+          // Alternating Kármán vortex street downstream (x > CYL_X)
+          for (let k = 0; k < 5; k++) {
+            const phase = (simT * 0.85 + k * 0.20) % 1.0;
+            const vxPos = CYL_X + 0.08 + phase * 0.62;
+            const sign = (k % 2 === 0) ? 1 : -1;
+            const vyPos = CYL_Y + sign * (0.045 + phase * 0.055) + 0.015 * Math.sin(simT * 3.0 + k);
+            const vdx = x - vxPos, vdy = (y - vyPos) * 0.5625;
+            const vr2 = vdx * vdx + vdy * vdy + 0.0028;
+            const gam = sign * 0.036 * Math.sin(phase * Math.PI);
+            vx += -gam * vdy / vr2;
+            vy += gam * vdx / vr2 * 1.7778;
+          }
+          // Subtle ambient curl waves
+          vy += 0.04 * Math.sin(x * 16.0 - simT * 4.5 + y * 5.0);
+          return { vx, vy };
+        }
+
+        (function initAirSim() {
+          // Deterministic seeded RNG
+          let seed = 1337;
+          function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+          const px = new Float32Array(NUM_P), py = new Float32Array(NUM_P);
+          for (let i = 0; i < NUM_P; i++) {
+            px[i] = rnd();
+            py[i] = 0.04 + rnd() * 0.92;
+          }
+          const dt = 1.0 / A_FPS;
+          // Pre-warm 45 ticks so particle trails naturally wrap around the cylinder on entry
+          for (let warm = -45; warm < A_STEPS; warm++) {
+            const simT = (warm + 45) * dt;
+            for (let i = 0; i < NUM_P; i++) {
+              const v1 = airVelocity(px[i], py[i], simT);
+              const mx = px[i] + v1.vx * dt * 0.5, my = py[i] + v1.vy * dt * 0.5;
+              const v2 = airVelocity(mx, my, simT + dt * 0.5);
+              px[i] += v2.vx * dt;
+              py[i] += v2.vy * dt;
+              // Keep outside cylinder boundary
+              const cdx = px[i] - CYL_X, cdy = (py[i] - CYL_Y) * 0.5625;
+              const cd = Math.hypot(cdx, cdy);
+              if (cd < CYL_R * 1.04) {
+                const push = (CYL_R * 1.05) / (cd || 0.001);
+                px[i] = CYL_X + cdx * push;
+                py[i] = CYL_Y + (cdy * push) / 0.5625;
+              }
+              if (px[i] > 1.02 || px[i] < -0.02 || py[i] < 0.01 || py[i] > 0.99) {
+                px[i] = rnd() * 0.05;
+                py[i] = 0.05 + rnd() * 0.90;
+              }
+            }
+            if (warm >= 0) {
+              const snap = new Float32Array(NUM_P * 2);
+              for (let i = 0; i < NUM_P; i++) { snap[i * 2] = px[i]; snap[i * 2 + 1] = py[i]; }
+              airFrames[warm] = snap;
+            }
+          }
+        })();
+
+        // ── 3) Deterministic 2D Buoyancy Fire & Smoke PDE (192x108 @ 30Hz -> 5s) ───────────
+        const FW = 192, FH = 108, F_FPS = 30, F_STEPS = 150;
+        const fireHeat = new Array(F_STEPS), fireSmoke = new Array(F_STEPS);
+        (function initFireSim() {
+          let h = new Float32Array(FW * FH), nh = new Float32Array(FW * FH);
+          let s = new Float32Array(FW * FH), ns = new Float32Array(FW * FH);
+          function bilinearSample(buf, fx, fy) {
+            const cx = clamp(fx, 0, FW - 1.001), cy = clamp(fy, 0, FH - 1.001);
+            const x0 = Math.floor(cx), y0 = Math.floor(cy), wx = cx - x0, wy = cy - y0;
+            const i0 = y0 * FW + x0;
+            return (buf[i0] * (1 - wx) + buf[i0 + 1] * wx) * (1 - wy) +
+                   (buf[i0 + FW] * (1 - wx) + buf[i0 + FW + 1] * wx) * wy;
+          }
+          // Pre-warm 60 steps so full buoyant plume + rising smoke exist at frame 0!
+          for (let step = -60; step < F_STEPS; step++) {
+            const simT = (step + 60) * (1 / F_FPS);
+            // Continuous turbulent ember emitter centered right (x = 0.66, bottom = 0.90)
+            const sway = Math.sin(simT * 3.4) * 3.8 + Math.cos(simT * 6.3) * 2.2;
+            const ex = FW * 0.66 + sway, ey = FH * 0.90;
+            for (let y = Math.floor(ey - 10); y <= Math.min(FH - 2, Math.ceil(ey + 7)); y++) {
+              for (let x = Math.floor(ex - 20); x <= Math.ceil(ex + 20); x++) {
+                const dx = (x - ex) / 16.0, dy = (y - ey) / 7.5;
+                const d2 = dx * dx + dy * dy;
+                if (d2 < 1.0) {
+                  const n = 0.65 + 0.35 * Math.sin(x * 0.72 + simT * 8.4) * Math.cos(y * 0.85 - simT * 5.8);
+                  const idx = y * FW + x;
+                  h[idx] = Math.min(1.40, h[idx] + (1.0 - d2) * 0.64 * n);
+                  s[idx] = Math.min(1.25, s[idx] + (1.0 - d2) * 0.38);
+                }
+              }
+            }
+            // Semi-Lagrangian Buoyancy + Vorticity Curl Turbulence Advection
+            for (let y = 1; y < FH - 1; y++) {
+              const row = y * FW;
+              for (let x = 1; x < FW - 1; x++) {
+                const idx = row + x;
+                const localH = h[idx], localS = s[idx];
+                const buoy = localH * 2.15 + localS * 0.55 + 0.52;
+                const curl = Math.sin(y * 0.14 + simT * 5.2 + x * 0.06) * 1.45 +
+                             Math.cos(y * 0.29 - simT * 7.4 - x * 0.14) * 0.85;
+                const vx = curl * (0.55 + (1.0 - y / FH) * 1.15);
+                const vy = -buoy;
+                const ah = bilinearSample(h, x - vx, y - vy);
+                const as = bilinearSample(s, x - vx, y - vy);
+                const avgH = (h[idx - 1] + h[idx + 1] + h[idx - FW] + h[idx + FW]) * 0.25;
+                const avgS = (s[idx - 1] + s[idx + 1] + s[idx - FW] + s[idx + FW]) * 0.25;
+                const cooled = (ah * 0.88 + avgH * 0.12) * 0.956;
+                nh[idx] = cooled;
+                ns[idx] = Math.min(1.0, (as * 0.86 + avgS * 0.14) * 0.986 + Math.max(0, ah - cooled) * 0.55);
+              }
+            }
+            const th = h; h = nh; nh = th;
+            const ts = s; s = ns; ns = ts;
+            if (step >= 0) {
+              fireHeat[step] = new Float32Array(h);
+              fireSmoke[step] = new Float32Array(s);
+            }
+          }
+        })();
+
+        function sampleFire(uNorm, vNorm, simTime) {
+          const fStep = clamp(simTime * F_FPS, 0, F_STEPS - 1.001);
+          const s0 = Math.floor(fStep), s1 = Math.min(F_STEPS - 1, s0 + 1), ft = fStep - s0;
+          const fx = clamp(uNorm, 0, 0.999) * (FW - 1), fy = clamp(vNorm, 0, 0.999) * (FH - 1);
+          const x0 = Math.floor(fx), x1 = Math.min(FW - 1, x0 + 1), y0 = Math.floor(fy), y1 = Math.min(FH - 1, y0 + 1);
+          const wx = fx - x0, wy = fy - y0;
+          function bilerp(buf) {
+            const i0 = y0 * FW + x0, i1 = y1 * FW + x0;
+            return (buf[i0] * (1 - wx) + buf[i0 + 1] * wx) * (1 - wy) + (buf[i1] * (1 - wx) + buf[i1 + 1] * wx) * wy;
+          }
+          return {
+            heat: bilerp(fireHeat[s0]) * (1 - ft) + bilerp(fireHeat[s1]) * ft,
+            smoke: bilerp(fireSmoke[s0]) * (1 - ft) + bilerp(fireSmoke[s1]) * ft,
+          };
+        }
+
+        // ── 4) Deterministic Hard & Soft-Body Physics Solver (9x7 Lattice + 3 Rigid Bodies) ─
+        const SB_COLS = 9, SB_ROWS = 7, SB_N = SB_COLS * SB_ROWS;
+        const SB_STEPS = 140, SB_FPS = 30;
+        const softFrames = new Array(SB_STEPS);
+        const rigidFrames = new Array(SB_STEPS); // 3 rigid bodies: 2 spheres + 1 heavy rotating hex/box
+        (function initSoftRigidSim() {
+          const posX = new Float32Array(SB_N), posY = new Float32Array(SB_N);
+          const velX = new Float32Array(SB_N), velY = new Float32Array(SB_N);
+          const baseDx = 0.025, baseDy = 0.044;
+          const originX = 0.60, originY = 0.34;
+          for (let r = 0; r < SB_ROWS; r++) {
+            for (let c = 0; c < SB_COLS; c++) {
+              const i = r * SB_COLS + c;
+              posX[i] = originX + c * baseDx;
+              posY[i] = originY + r * baseDy;
+            }
+          }
+          // Build structural + shear + bend springs
+          const springs = [];
+          function addSpring(a, b, k) {
+            const rest = Math.hypot(posX[a] - posX[b], posY[a] - posY[b]);
+            springs.push([a, b, rest, k]);
+          }
+          for (let r = 0; r < SB_ROWS; r++) {
+            for (let c = 0; c < SB_COLS; c++) {
+              const i = r * SB_COLS + c;
+              if (c + 1 < SB_COLS) addSpring(i, i + 1, 1850);
+              if (r + 1 < SB_ROWS) addSpring(i, i + SB_COLS, 1850);
+              if (c + 1 < SB_COLS && r + 1 < SB_ROWS) {
+                addSpring(i, i + SB_COLS + 1, 1350);
+                addSpring(i + 1, i + SB_COLS, 1350);
+              }
+              if (c + 2 < SB_COLS) addSpring(i, i + 2, 700);
+              if (r + 2 < SB_ROWS) addSpring(i, i + SB_COLS * 2, 700);
+            }
+          }
+          // 3 Rigid impactors (circles with rotation state for faceted shading)
+          const rig = [
+            { x: 0.65, y: 0.12, vx: 0.05, vy: 0.08, r: 0.056, ang: 0.2, vang: 1.8, mass: 3.4 },
+            { x: 0.81, y: 0.19, vx: -0.15, vy: 0.04, r: 0.042, ang: 0.8, vang: -2.2, mass: 2.2 },
+            { x: 0.51, y: 0.16, vx: 0.14, vy: 0.16, r: 0.036, ang: 0.0, vang: 2.9, mass: 1.8 },
+          ];
+          const FLOOR_Y = 0.84, SUBS = 10, dt = (1.0 / SB_FPS) / SUBS, GRAV = 1.25;
+          const strain = new Float32Array(SB_N);
+
+          for (let step = 0; step < SB_STEPS; step++) {
+            // Secondary playful impulse pulse at t=1.6s so block rebounds energetically in late frames
+            if (step === 48) {
+              for (let i = 0; i < SB_N; i++) velY[i] -= 0.52;
+              rig[0].vy -= 0.45;
+            }
+            for (let sub = 0; sub < SUBS; sub++) {
+              // Gravity + floor on soft lattice
+              for (let i = 0; i < SB_N; i++) {
+                velY[i] += GRAV * dt;
+                velX[i] *= 0.997; velY[i] *= 0.997;
+                strain[i] *= 0.94;
+              }
+              // Spring forces
+              for (let si = 0; si < springs.length; si++) {
+                const [a, b, rest, k] = springs[si];
+                const dx = posX[b] - posX[a], dy = posY[b] - posY[a];
+                const d = Math.hypot(dx, dy) || 0.0001;
+                const f = k * (d - rest);
+                const nx = dx / d, ny = dy / d;
+                const relV = (velX[b] - velX[a]) * nx + (velY[b] - velY[a]) * ny;
+                const imp = (f + 10.5 * relV) * dt;
+                velX[a] += nx * imp; velY[a] += ny * imp;
+                velX[b] -= nx * imp; velY[b] -= ny * imp;
+                const st = Math.abs(d - rest) / rest;
+                if (st > strain[a]) strain[a] = st;
+                if (st > strain[b]) strain[b] = st;
+              }
+              // Rigid bodies gravity, integration & pairwise collisions
+              for (let ri = 0; ri < rig.length; ri++) {
+                const rb = rig[ri];
+                rb.vy += GRAV * dt;
+                rb.x += rb.vx * dt; rb.y += rb.vy * dt; rb.ang += rb.vang * dt;
+                if (rb.y + rb.r > FLOOR_Y) {
+                  rb.y = FLOOR_Y - rb.r; rb.vy = -Math.abs(rb.vy) * 0.84; rb.vx *= 0.97; rb.vang *= 0.96;
+                }
+                if (rb.x - rb.r < 0.36) { rb.x = 0.36 + rb.r; rb.vx = Math.abs(rb.vx) * 0.84; }
+                if (rb.x + rb.r > 0.95) { rb.x = 0.95 - rb.r; rb.vx = -Math.abs(rb.vx) * 0.84; }
+              }
+              // Rigid-Rigid elastic collision
+              for (let i = 0; i < rig.length; i++) {
+                for (let j = i + 1; j < rig.length; j++) {
+                  const a = rig[i], b = rig[j];
+                  const dx = b.x - a.x, dy = (b.y - a.y) * 0.5625;
+                  const dist = Math.hypot(dx, dy), minD = a.r + b.r;
+                  if (dist < minD && dist > 0.0001) {
+                    const nx = dx / dist, ny = dy / dist, ov = (minD - dist) * 0.5;
+                    a.x -= nx * ov; a.y -= ny * ov / 0.5625;
+                    b.x += nx * ov; b.y += ny * ov / 0.5625;
+                    const rvx = b.vx - a.vx, rvy = (b.vy - a.vy) * 0.5625;
+                    const vn = rvx * nx + rvy * ny;
+                    if (vn < 0) {
+                      const imp = -1.75 * vn / (1 / a.mass + 1 / b.mass);
+                      a.vx -= imp * nx / a.mass; a.vy -= imp * ny / (a.mass * 0.5625);
+                      b.vx += imp * nx / b.mass; b.vy += imp * ny / (b.mass * 0.5625);
+                    }
+                  }
+                }
+              }
+              // Rigid-Soft-Body coupling (squishy elastic exchange!)
+              for (let i = 0; i < SB_N; i++) {
+                for (let ri = 0; ri < rig.length; ri++) {
+                  const rb = rig[ri];
+                  const dx = posX[i] - rb.x, dy = (posY[i] - rb.y) * 0.5625;
+                  const dist = Math.hypot(dx, dy), hitR = rb.r + 0.012;
+                  if (dist < hitR && dist > 0.0001) {
+                    const nx = dx / dist, ny = dy / dist, pen = hitR - dist;
+                    posX[i] += nx * pen * 0.7; posY[i] += ny * pen * 0.7 / 0.5625;
+                    const rvx = velX[i] - rb.vx, rvy = (velY[i] - rb.vy) * 0.5625;
+                    const vn = rvx * nx + rvy * ny;
+                    if (vn < 0) {
+                      const imp = -1.45 * vn;
+                      velX[i] += nx * imp * 0.85; velY[i] += ny * imp * 0.85 / 0.5625;
+                      rb.vx -= nx * imp * (0.12 / rb.mass); rb.vy -= ny * imp * (0.12 / (rb.mass * 0.5625));
+                      rb.vang += (nx * 0.5 - ny * 0.5) * 0.35;
+                      strain[i] = Math.min(1.0, strain[i] + 0.45);
+                    }
+                  }
+                }
+                posX[i] += velX[i] * dt;
+                posY[i] += velY[i] * dt;
+                if (posY[i] > FLOOR_Y) {
+                  posY[i] = FLOOR_Y; velY[i] = -Math.abs(velY[i]) * 0.45; velX[i] *= 0.88;
+                  strain[i] = Math.min(1.0, strain[i] + 0.25);
+                }
+                if (posX[i] < 0.36) { posX[i] = 0.36; velX[i] = Math.abs(velX[i]) * 0.5; }
+                if (posX[i] > 0.95) { posX[i] = 0.95; velX[i] = -Math.abs(velX[i]) * 0.5; }
+              }
+            }
+            const sSnap = new Float32Array(SB_N * 3);
+            for (let i = 0; i < SB_N; i++) {
+              sSnap[i * 3] = posX[i]; sSnap[i * 3 + 1] = posY[i]; sSnap[i * 3 + 2] = strain[i];
+            }
+            softFrames[step] = sSnap;
+            rigidFrames[step] = rig.map(rb => ({ x: rb.x, y: rb.y, r: rb.r, ang: rb.ang }));
+          }
+        })();
+
+        function getSoftRigidState(simTime) {
+          const fStep = clamp(simTime * SB_FPS, 0, SB_STEPS - 1.001);
+          const s0 = Math.floor(fStep), s1 = Math.min(SB_STEPS - 1, s0 + 1), ft = fStep - s0;
+          const a = softFrames[s0], b = softFrames[s1];
+          const nodes = new Float32Array(SB_N * 3);
+          for (let i = 0; i < SB_N * 3; i++) nodes[i] = a[i] * (1 - ft) + b[i] * ft;
+          const ra = rigidFrames[s0], rb = rigidFrames[s1];
+          const rigids = ra.map((o, idx) => ({
+            x: o.x * (1 - ft) + rb[idx].x * ft,
+            y: o.y * (1 - ft) + rb[idx].y * ft,
+            r: o.r,
+            ang: o.ang * (1 - ft) + rb[idx].ang * ft,
+          }));
+          return { nodes, rigids };
+        }
+
+        // ── Canvas Handles ───────────────────────────────────────────────────────────────
+        const W9 = 960, H9 = 540;
+        const c1 = document.getElementById("c-s1"), ctx1 = c1.getContext("2d", { alpha: false }), img1 = ctx1.createImageData(W9, H9);
+        const c2 = document.getElementById("c-s2"), ctx2 = c2.getContext("2d", { alpha: false });
+        const c3 = document.getElementById("c-s3"), ctx3 = c3.getContext("2d", { alpha: false });
+        const c4 = document.getElementById("c-s4"), ctx4 = c4.getContext("2d", { alpha: false }), img4 = ctx4.createImageData(W9, H9);
+        const c4l = document.getElementById("c-s4-lens"), ctx4l = c4l.getContext("2d");
+        const c5 = document.getElementById("c-s5"), ctx5 = c5.getContext("2d", { alpha: false }), img5 = ctx5.createImageData(W9, H9);
+        const c5s = document.getElementById("c-s5-sparks"), ctx5s = c5s.getContext("2d");
+        const c6 = document.getElementById("c-s6"), ctx6 = c6.getContext("2d", { alpha: false }), img6 = ctx6.createImageData(W9, H9);
+        const c6v = document.getElementById("c-s6-vec"), ctx6v = c6v.getContext("2d");
+
+        const qWater = document.getElementById("q-water"), ctxQW = qWater.getContext("2d", { alpha: false }), imgQW = ctxQW.createImageData(168, 140);
+        const qAir = document.getElementById("q-air"), ctxQA = qAir.getContext("2d", { alpha: false });
+        const qFire = document.getElementById("q-fire"), ctxQF = qFire.getContext("2d", { alpha: false }), imgQF = ctxQF.createImageData(168, 140);
+        const qSoft = document.getElementById("q-soft"), ctxQS = qSoft.getContext("2d", { alpha: false });
+
+        const c8 = document.getElementById("c-s8"), ctx8 = c8.getContext("2d", { alpha: false }), img8 = ctx8.createImageData(W9, H9);
+        const cCurtain = document.getElementById("c-curtain"), ctxCurtain = cCurtain.getContext("2d"), imgCurtain = ctxCurtain.createImageData(W9, H9);
+
+        const elCoords = document.getElementById("s4-coords");
+        const elSpin = document.getElementById("crt-spinner");
+        const elBar = document.getElementById("crt-bar");
+        const elPct = document.getElementById("crt-pct");
+
+        // ── S1: 960x540 IGN Toroidal Monolith ────────────────────────────────────────────
+        function renderS1(t) {
+          const data = img1.data;
+          const a = t * 0.52 + 0.45, b = 0.44 + 0.12 * Math.sin(t * 0.7);
+          const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+          const satX = Math.cos(t * 1.1) * 1.28, satZ = Math.sin(t * 1.1) * 1.28, satY = Math.sin(t * 0.85) * 0.25;
+          const lx = -0.58, ly = 0.68, lz = -0.45, ll = Math.hypot(lx, ly, lz);
+          const lnx = lx / ll, lny = ly / ll, lnz = lz / ll;
+          function sd(px, py, pz) {
+            const x1 = px * ca - pz * sa, z1 = px * sa + pz * ca;
+            const y2 = py * cb - z1 * sb, z2 = py * sb + z1 * cb;
+            const qx = Math.hypot(x1, z2) - 0.86;
+            const dT = Math.hypot(qx, y2) - (0.31 + 0.012 * Math.sin(Math.atan2(y2, qx) * 14 + t * 0.7));
+            return Math.min(dT, Math.hypot(px - satX, py - satY, pz - satZ) - 0.19);
+          }
+          for (let y = 0; y < H9; y++) {
+            const v = -(y / H9 - 0.5) * 2.0;
+            for (let x = 0; x < W9; x++) {
+              const u = (x / W9 - 0.69) * (W9 / H9) * 2.0, idx = (y * W9 + x) * 4;
+              const rad = Math.hypot((x / W9 - 0.69) * 1.4, (y / H9 - 0.5));
+              const bgField = 1.0 - clamp(1.0 - rad * 1.2, 0, 1) * 0.28;
+              if (Math.hypot(u, v) > 1.02) { putRGB(data, idx, ditherPalette(bgField, x, y, PAL_SKY_LIGHT)); continue; }
+              const rl = Math.hypot(u, v, 2.08), rdx = u / rl, rdy = v / rl, rdz = 2.08 / rl;
+              let dist = 0, hit = false;
+              for (let s = 0; s < 32; s++) {
+                const d = sd(rdx * dist, 0.1 + rdy * dist, -3.15 + rdz * dist);
+                if (d < 0.0055) { hit = true; break; }
+                dist += d; if (dist > 6.0) break;
+              }
+              if (!hit) { putRGB(data, idx, ditherPalette(bgField, x, y, PAL_SKY_LIGHT)); continue; }
+              const hx = rdx * dist, hy = 0.1 + rdy * dist, hz = -3.15 + rdz * dist, e = 0.004;
+              const nx = sd(hx + e, hy, hz) - sd(hx - e, hy, hz), ny = sd(hx, hy + e, hz) - sd(hx, hy - e, hz), nz = sd(hx, hy, hz + e) - sd(hx, hy, hz - e);
+              const nl = Math.hypot(nx, ny, nz) || 1, ux = nx / nl, uy = ny / nl, uz = nz / nl;
+              const diff = clamp(ux * lnx + uy * lny + uz * lnz, 0, 1);
+              const fres = Math.pow(clamp(1.0 - Math.abs(ux * rdx + uy * rdy + uz * rdz), 0, 1), 2.3);
+              if (fres > 0.54 && diff > 0.22 && fres + (ign(x, y) - 0.5) * 0.25 > 0.62) putRGB(data, idx, C_CHERRY);
+              else putRGB(data, idx, ditherPalette(clamp(0.10 + diff * 0.80 + fres * 0.14, 0, 1), x, y, PAL_SKY_LIGHT));
+            }
+          }
+          ctx1.putImageData(img1, 0, 0);
+        }
+
+        // ── S2: 256x110 Air & Curl-Particle Wake (ASCII) ─────────────────────────────────
+        const airDensity = new Float32Array(256 * 110);
+        function renderS2(t) {
+          const lt = (t - 3.6) * 1.15;
+          const W = 1920, H = 1080;
+          ctx2.fillStyle = "#050505";
+          ctx2.fillRect(0, 0, W, H);
+
+          const cols = 256, rows = 110, cellW = 7.5, cellH = 9.8;
+          airDensity.fill(0);
+
+          // Deposit 1,400 advected particle streaks + trails into 256x110 density grid
+          const fStep = clamp(lt * A_FPS, 0, A_STEPS - 2.01);
+          const s0 = Math.floor(fStep), s1 = Math.min(A_STEPS - 1, s0 + 1), ft = fStep - s0;
+          const p0 = airFrames[s0], p1 = airFrames[s1];
+          for (let i = 0; i < NUM_P; i++) {
+            const x = p0[i * 2] * (1 - ft) + p1[i * 2] * ft;
+            const y = p0[i * 2 + 1] * (1 - ft) + p1[i * 2 + 1] * ft;
+            const v = airVelocity(x, y, lt);
+            for (let tr = 0; tr < 4; tr++) {
+              const tx = x - v.vx * 0.024 * tr, ty = y - v.vy * 0.024 * tr;
+              const gx = Math.floor(tx * (cols - 1)), gy = Math.floor(ty * (rows - 1));
+              if (gx >= 0 && gx < cols && gy >= 0 && gy < rows) {
+                airDensity[gy * cols + gx] = Math.min(1.0, airDensity[gy * cols + gx] + (0.62 - tr * 0.13));
+              }
+            }
+          }
+
+          // Render aerodynamic flow velocity field + particle density via ATLAS_CRT
+          for (let r = 0; r < rows; r++) {
+            const yNorm = r / (rows - 1);
+            for (let c = 0; c < cols; c++) {
+              const xNorm = c / (cols - 1);
+              const cd = Math.hypot(xNorm - CYL_X, (yNorm - CYL_Y) * 0.5625);
+              if (cd < CYL_R * 0.96) {
+                // Rim-lit aerodynamic cylinder obstacle
+                const edge = smoothstep(CYL_R * 0.65, CYL_R * 0.96, cd);
+                if (edge > 0.35) {
+                  ctx2.drawImage(ATLAS_CRT, (RAMP.length - 1) * ACW, 4 * ACH, ACW, ACH, c * cellW, r * cellH, cellW, cellH);
+                }
+                continue;
+              }
+              const v = airVelocity(xNorm, yNorm, lt);
+              const speed = Math.hypot(v.vx, v.vy * 0.5625);
+              const d = airDensity[r * cols + c];
+              const wake = Math.exp(-Math.pow((yNorm - CYL_Y) * 5.2, 2)) * (xNorm > CYL_X ? 0.25 : 0.05);
+              const val = clamp(d * 0.72 + clamp((speed - 0.38) * 1.1, 0, 0.45) + wake * 0.45, 0, 0.999);
+              const gi = Math.min(RAMP.length - 1, Math.floor(val * RAMP.length));
+              if (gi < 2) continue;
+              let ci = 0;
+              if (d > 0.75) ci = 5;
+              else if (d > 0.46) ci = 4;
+              else if (val > 0.56) ci = 3;
+              else if (val > 0.34) ci = 2;
+              else if (val > 0.18) ci = 1;
+              ctx2.drawImage(ATLAS_CRT, gi * ACW, ci * ACH, ACW, ACH, c * cellW, r * cellH, cellW, cellH);
+            }
+          }
+        }
+
+        // ── S3: 256x110 Shallow-Water PDE Physics (ASCII) ────────────────────────────────
+        function renderS3(t) {
+          const W = 1920, H = 1080;
+          ctx3.fillStyle = "#050505";
+          ctx3.fillRect(0, 0, W, H);
+          const lt = (t - 7.3) * 1.55;
+          const cols = 256, rows = 110, cellW = 7.5, cellH = 9.8;
+          for (let r = 0; r < rows; r++) {
+            const vNorm = r / (rows - 1);
+            for (let c = 0; c < cols; c++) {
+              const uNorm = c / (cols - 1);
+              const { lum, spec, crest } = shadeWater(uNorm, vNorm, lt);
+              const gi = Math.min(RAMP.length - 1, Math.floor(lum * RAMP.length));
+              if (gi < 2) continue;
+              let ci = 0;
+              if (spec > 0.64) ci = 5;
+              else if (crest > 0.30) ci = 4;
+              else if (lum > 0.56) ci = 3;
+              else if (lum > 0.35) ci = 2;
+              else if (lum > 0.19) ci = 1;
+              ctx3.drawImage(ATLAS_CRT, gi * ACW, ci * ACH, ACW, ACH, c * cellW, r * cellH, cellW, cellH);
+            }
+          }
+        }
+
+        // ── S4: Dual Water — Cobalt IGN Caustics + Dense ASCII Optical Lens ──────────────
+        function renderS4(t) {
+          const lt = t - 11.0;
+          const simTime = lt * 1.55 + 2.2;
+          const sd = img4.data;
+          for (let y = 0; y < H9; y++) {
+            const vNorm = y / (H9 - 1);
+            for (let x = 0; x < W9; x++) {
+              const uNorm = x / (W9 - 1);
+              const { lum, spec, crest } = shadeWater(uNorm, vNorm, simTime);
+              const idx = (y * W9 + x) * 4;
+              if (spec > 0.68 && crest > 0.10 && spec + (ign(x, y) - 0.5) * 0.25 > 0.72) putRGB(sd, idx, C_CHERRY);
+              else putRGB(sd, idx, ditherPalette(lum, x, y, PAL_COBALT));
+            }
+          }
+          ctx4.putImageData(img4, 0, 0);
+
+          const W = 1920, H = 1080;
+          ctx4l.clearRect(0, 0, W, H);
+          const lensNormX = Math.sin(lt * 0.95) * 0.44, lensNormY = Math.sin(lt * 1.45 + 0.35) * 0.16;
+          const cx = W * (0.5 + lensNormX * 0.56), cy = H * (0.44 + lensNormY * 0.46), R = 248;
+          if (elCoords) {
+            elCoords.textContent = `OPTICAL LENS · X ${(lensNormX >= 0 ? "+" : "") + lensNormX.toFixed(2)} Y ${(lensNormY >= 0 ? "+" : "") + lensNormY.toFixed(2)}`;
+          }
+          ctx4l.save();
+          ctx4l.beginPath(); ctx4l.arc(cx, cy, R, 0, Math.PI * 2); ctx4l.clip();
+          ctx4l.fillStyle = "#08173b"; ctx4l.fillRect(cx - R, cy - R, R * 2, R * 2);
+          const stepX = 7.4, stepY = 9.6;
+          const x0 = Math.floor((cx - R) / stepX) * stepX, y0 = Math.floor((cy - R) / stepY) * stepY;
+          for (let py = y0; py < cy + R; py += stepY) {
+            for (let px = x0; px < cx + R; px += stepX) {
+              const dx = px - cx, dy = py - cy, d = Math.hypot(dx, dy);
+              if (d > R) continue;
+              const mag = 1.0 - 0.16 * (1.0 - (d / R) * (d / R));
+              const { lum, spec } = shadeWater((cx + dx * mag) / W, (cy + dy * mag) / H, simTime);
+              const gi = Math.min(RAMP.length - 1, Math.floor(lum * RAMP.length));
+              if (gi < 2) continue;
+              const ci = spec > 0.68 ? 4 : lum > 0.70 ? 3 : lum > 0.46 ? 2 : lum > 0.26 ? 1 : 0;
+              ctx4l.drawImage(ATLAS_BLUE, gi * ACW, ci * ACH, ACW, ACH, px, py, stepX, stepY);
+            }
+          }
+          ctx4l.restore();
+          ctx4l.save();
+          ctx4l.strokeStyle = "rgba(236, 90, 43, 0.80)"; ctx4l.lineWidth = 2;
+          ctx4l.beginPath(); ctx4l.arc(cx + 1.5, cy + 1, R + 1, 0, Math.PI * 2); ctx4l.stroke();
+          ctx4l.strokeStyle = "rgba(255, 255, 255, 0.94)"; ctx4l.lineWidth = 2;
+          ctx4l.beginPath(); ctx4l.arc(cx, cy, R, 0, Math.PI * 2); ctx4l.stroke();
+          ctx4l.restore();
+        }
+
+        // ── S5: Fire & Smoke Buoyancy Plume (960x540 IGN + Floating ASCII Sparks) ────────
+        function renderS5(t) {
+          const lt = (t - 14.8) * 1.15;
+          const sd = img5.data;
+          for (let y = 0; y < H9; y++) {
+            const vNorm = y / (H9 - 1);
+            for (let x = 0; x < W9; x++) {
+              const uNorm = x / (W9 - 1);
+              const { heat, smoke } = sampleFire(uNorm, vNorm, lt);
+              // Map heat + smoke cleanly across dark-soot -> cherry -> amber -> white-hot
+              const fireScalar = clamp(heat * 0.92, 0, 1);
+              const smokeScalar = clamp(smoke * 0.36, 0, 0.34);
+              const val = clamp(Math.max(fireScalar, smokeScalar) + (heat > 0.35 ? heat * 0.20 : 0), 0, 1);
+              putRGB(sd, (y * W9 + x) * 4, ditherPalette(val, x, y, PAL_FIRE));
+            }
+          }
+          ctx5.putImageData(img5, 0, 0);
+
+          // Crisp buoyant ASCII ember sparks ascending around the flame edge
+          ctx5s.clearRect(0, 0, 1920, 1080);
+          for (let i = 0; i < 64; i++) {
+            const life = (lt * 0.48 + i * 0.067) % 1.0;
+            const px = 1920 * (0.66 + Math.sin(i * 4.3 + lt * 2.4 + life * 4.0) * (0.04 + life * 0.11));
+            const py = 1080 * (0.90 - life * 0.82);
+            const alpha = Math.sin(life * Math.PI);
+            if (alpha < 0.25) continue;
+            const gi = Math.min(RAMP.length - 1, Math.floor((1.0 - life * 0.45) * 9));
+            const ci = life < 0.22 ? 3 : life < 0.50 ? 2 : life < 0.78 ? 1 : 0;
+            ctx5s.drawImage(ATLAS_FIRE, gi * ACW, ci * ACH, ACW, ACH, px, py, 10, 13);
+          }
+        }
+
+        // ── S6: Hard & Soft-Body Physics (World B Paper + IGN Soft Strain & Rigid Cubes) ──
+        function renderS6(t) {
+          const lt = (t - 18.6) * 1.10;
+          const { nodes, rigids } = getSoftRigidState(lt);
+          const sd = img6.data;
+
+          // Compute soft-body bounding box for fast exact pixel shading inside 960x540 IGN
+          let minX = 1, maxX = 0, minY = 1, maxY = 0;
+          for (let i = 0; i < SB_N; i++) {
+            const x = nodes[i * 3], y = nodes[i * 3 + 1];
+            if (x < minX) minX = x; if (x > maxX) maxX = x;
+            if (y < minY) minY = y; if (y > maxY) maxY = y;
+          }
+          minX -= 0.04; maxX += 0.04; minY -= 0.04; maxY += 0.04;
+
+          for (let y = 0; y < H9; y++) {
+            const vy = y / (H9 - 1);
+            for (let x = 0; x < W9; x++) {
+              const ux = x / (W9 - 1), idx = (y * W9 + x) * 4;
+              // Ground plane below y = 0.84
+              if (vy >= 0.84) {
+                const depth = clamp((vy - 0.84) * 5.0, 0, 1);
+                putRGB(sd, idx, ditherPalette(clamp(0.18 - depth * 0.14, 0, 0.25), x, y, PAL_SOFT));
+                continue;
+              }
+              // Check Rigid Bodies (2 spheres + rotating heavy block)
+              let hitRigid = false;
+              for (let ri = 0; ri < rigids.length; ri++) {
+                const rb = rigids[ri];
+                const dx = ux - rb.x, dy = (vy - rb.y) * 0.5625;
+                if (ri === 2) {
+                  // Rotating rigid square block
+                  const ca = Math.cos(rb.ang), sa = Math.sin(rb.ang);
+                  const lx = dx * ca + dy * sa, ly = -dx * sa + dy * ca;
+                  if (Math.abs(lx) < rb.r * 0.9 && Math.abs(ly) < rb.r * 0.9) {
+                    const bevel = smoothstep(rb.r * 0.65, rb.r * 0.9, Math.max(Math.abs(lx), Math.abs(ly)));
+                    const shade = clamp(0.65 - (lx + ly) * 4.5 + bevel * 0.25, 0.05, 0.99);
+                    putRGB(sd, idx, ditherPalette(shade, x, y, PAL_SOFT));
+                    hitRigid = true; break;
+                  }
+                } else {
+                  const d = Math.hypot(dx, dy);
+                  if (d < rb.r) {
+                    const nz = Math.sqrt(Math.max(0.01, 1.0 - (d / rb.r) * (d / rb.r)));
+                    const diff = clamp((-dx / rb.r) * 0.5 + (-dy / rb.r) * 0.65 + nz * 0.65, 0, 1);
+                    putRGB(sd, idx, ditherPalette(clamp(0.08 + diff * 0.82, 0, 0.99), x, y, PAL_SOFT));
+                    hitRigid = true; break;
+                  }
+                }
+              }
+              if (hitRigid) continue;
+
+              // Check Soft-Body Metaball/Lattice Field
+              if (ux >= minX && ux <= maxX && vy >= minY && vy <= maxY) {
+                let weight = 0, stSum = 0;
+                for (let i = 0; i < SB_N; i++) {
+                  const dx = ux - nodes[i * 3], dy = (vy - nodes[i * 3 + 1]) * 0.5625;
+                  const d2 = dx * dx + dy * dy;
+                  if (d2 < 0.0022) {
+                    const w = 1.0 - d2 / 0.0022;
+                    weight += w * w;
+                    stSum += w * w * nodes[i * 3 + 2];
+                  }
+                }
+                if (weight > 0.38) {
+                  const localStrain = clamp(stSum / weight * 4.5, 0, 1);
+                  const rim = clamp((weight - 0.38) * 1.4, 0, 1);
+                  if (localStrain > 0.42 && localStrain + (ign(x, y) - 0.5) * 0.24 > 0.55) {
+                    putRGB(sd, idx, C_CHERRY);
+                  } else {
+                    putRGB(sd, idx, ditherPalette(clamp(0.14 + rim * 0.62, 0.05, 0.95), x, y, PAL_SOFT));
+                  }
+                  continue;
+                }
+              }
+              // Clean paper background with subtle floor contact shadow
+              const sh = vy > 0.79 ? smoothstep(0.79, 0.84, vy) * 0.14 : 0;
+              putRGB(sd, idx, sh > ign(x, y) ? [208, 222, 245] : C_PAPER);
+            }
+          }
+          ctx6.putImageData(img6, 0, 0);
+
+          // Overlay crisp Swiss engineering spring lattice & contact markers
+          const W = 1920, H = 1080;
+          ctx6v.clearRect(0, 0, W, H);
+          ctx6v.strokeStyle = "rgba(255, 255, 255, 0.42)";
+          ctx6v.lineWidth = 1.5;
+          ctx6v.beginPath();
+          for (let r = 0; r < SB_ROWS; r++) {
+            for (let c = 0; c < SB_COLS; c++) {
+              const i = r * SB_COLS + c;
+              const px = nodes[i * 3] * W, py = nodes[i * 3 + 1] * H;
+              if (c + 1 < SB_COLS) { ctx6v.moveTo(px, py); ctx6v.lineTo(nodes[(i + 1) * 3] * W, nodes[(i + 1) * 3 + 1] * H); }
+              if (r + 1 < SB_ROWS) { ctx6v.moveTo(px, py); ctx6v.lineTo(nodes[(i + SB_COLS) * 3] * W, nodes[(i + SB_COLS) * 3 + 1] * H); }
+            }
+          }
+          ctx6v.stroke();
+          // Soft-body joint dots
+          ctx6v.fillStyle = "rgba(255, 255, 255, 0.85)";
+          for (let i = 0; i < SB_N; i++) {
+            ctx6v.beginPath(); ctx6v.arc(nodes[i * 3] * W, nodes[i * 3 + 1] * H, 2.5, 0, Math.PI * 2); ctx6v.fill();
+          }
+        }
+
+        // ── S7: Design Terminal + Live 2x2 Physics Quad ──────────────────────────────────
+        function renderS7(t) {
+          const lt = t - 22.4;
+          const prog = clamp((t - 23.80) / (25.60 - 23.80), 0, 1);
+          if (elSpin) elSpin.textContent = prog >= 1 ? "✓" : BRAILLE[Math.floor(t * 12) % BRAILLE.length];
+          if (elBar) {
+            const filled = Math.round(prog * 20);
+            elBar.textContent = "[" + "█".repeat(filled) + "░".repeat(20 - filled) + "]";
+          }
+          if (elPct) elPct.textContent = String(Math.round(prog * 100)).padStart(3, "0") + "%";
+
+          // Q1: Water PDE IGN
+          const wd = imgQW.data;
+          for (let y = 0; y < 140; y++) {
+            for (let x = 0; x < 168; x++) {
+              const { lum } = shadeWater(x / 167, y / 139, lt * 1.65 + 1.2);
+              putRGB(wd, (y * 168 + x) * 4, ditherPalette(lum, x, y, PAL_CRT_WATER));
+            }
+          }
+          ctxQW.putImageData(imgQW, 0, 0);
+
+          // Q2: Air Wake ASCII
+          ctxQA.fillStyle = "#000000"; ctxQA.fillRect(0, 0, 336, 280);
+          const airT = lt * 1.1 + 0.8, aCols = 52, aRows = 32, acw = 336 / aCols, ach = 280 / aRows;
+          for (let r = 0; r < aRows; r++) {
+            const yN = r / (aRows - 1);
+            for (let c = 0; c < aCols; c++) {
+              const xN = 0.25 + (c / (aCols - 1)) * 0.72;
+              const cd = Math.hypot(xN - CYL_X, (yN - CYL_Y) * 0.5625);
+              if (cd < CYL_R * 0.96) {
+                if (cd > CYL_R * 0.70) ctxQA.drawImage(ATLAS_CRT, 10 * ACW, 4 * ACH, ACW, ACH, c * acw, r * ach, acw, ach);
+                continue;
+              }
+              const v = airVelocity(xN, yN, airT);
+              const val = clamp(Math.hypot(v.vx, v.vy * 0.5625) * 1.15 - 0.18, 0, 0.99);
+              const gi = Math.floor(val * RAMP.length);
+              if (gi < 2) continue;
+              ctxQA.drawImage(ATLAS_CRT, gi * ACW, (gi > 7 ? 3 : gi > 5 ? 2 : 1) * ACH, ACW, ACH, c * acw, r * ach, acw, ach);
+            }
+          }
+
+          // Q3: Fire + Smoke IGN
+          const fd = imgQF.data;
+          for (let y = 0; y < 140; y++) {
+            for (let x = 0; x < 168; x++) {
+              const { heat, smoke } = sampleFire(0.45 + (x / 167) * 0.42, y / 139, lt * 1.15 + 0.5);
+              const val = clamp(Math.max(heat * 0.95, smoke * 0.35), 0, 1);
+              putRGB(fd, (y * 168 + x) * 4, ditherPalette(val, x, y, PAL_FIRE));
+            }
+          }
+          ctxQF.putImageData(imgQF, 0, 0);
+
+          // Q4: Hard & Soft Body Live Wireframe + Strain
+          ctxQS.fillStyle = "#000000"; ctxQS.fillRect(0, 0, 336, 280);
+          const { nodes, rigids } = getSoftRigidState((lt * 0.95 + 0.3) % 3.2);
+          ctxQS.strokeStyle = "rgba(0,255,0,0.28)"; ctxQS.beginPath(); ctxQS.moveTo(0, 236); ctxQS.lineTo(336, 236); ctxQS.stroke();
+          // Map world x=[0.36..0.95], y=[0.10..0.85] -> quad [24..312], [20..236]
+          function qx(wx) { return ((wx - 0.36) / 0.59) * 288 + 24; }
+          function qy(wy) { return ((wy - 0.10) / 0.74) * 216 + 20; }
+          ctxQS.strokeStyle = "#00ff00"; ctxQS.lineWidth = 1.4;
+          ctxQS.beginPath();
+          for (let r = 0; r < SB_ROWS; r++) {
+            for (let c = 0; c < SB_COLS; c++) {
+              const i = r * SB_COLS + c, px = qx(nodes[i * 3]), py = qy(nodes[i * 3 + 1]);
+              if (c + 1 < SB_COLS) { ctxQS.moveTo(px, py); ctxQS.lineTo(qx(nodes[(i + 1) * 3]), qy(nodes[(i + 1) * 3 + 1])); }
+              if (r + 1 < SB_ROWS) { ctxQS.moveTo(px, py); ctxQS.lineTo(qx(nodes[(i + SB_COLS) * 3]), qy(nodes[(i + SB_COLS) * 3 + 1])); }
+            }
+          }
+          ctxQS.stroke();
+          for (let i = 0; i < SB_N; i++) {
+            const st = nodes[i * 3 + 2];
+            ctxQS.fillStyle = st > 0.16 ? "#ec5a2b" : "#c8ffd0";
+            ctxQS.fillRect(qx(nodes[i * 3]) - 2, qy(nodes[i * 3 + 1]) - 2, 4, 4);
+          }
+          rigids.forEach((rb, ri) => {
+            ctxQS.strokeStyle = ri === 0 ? "#ec5a2b" : "#ffffff"; ctxQS.lineWidth = 2;
+            ctxQS.beginPath(); ctxQS.arc(qx(rb.x), qy(rb.y), rb.r * 380, 0, Math.PI * 2); ctxQS.stroke();
+          });
+        }
+
+        // ── S8: Serene 960x540 IGN Horizon Wave ──────────────────────────────────────────
+        function renderS8(t) {
+          const lt = t - 26.5, data = img8.data, calm = smoothstep(0.0, 3.2, lt), phase = lt * 0.85 - calm * 0.35;
+          for (let y = 0; y < H9; y++) {
+            const ny = y / H9;
+            for (let x = 0; x < W9; x++) {
+              const nx = x / W9, idx = (y * W9 + x) * 4, n = ign(x, y);
+              const curve = 0.78 + 0.024 * Math.sin(nx * 4.8 + phase) + 0.012 * Math.cos(nx * 8.6 - phase * 0.6);
+              if (Math.abs(ny - curve) < 0.004 && n > 0.25) putRGB(data, idx, C_CHERRY);
+              else if (ny > curve) putRGB(data, idx, ditherPalette(1.0 - clamp((ny - curve) * 4.8, 0, 1) * 0.88, x, y, PAL_SKY_LIGHT));
+              else putRGB(data, idx, C_PAPER);
+            }
+          }
+          ctx8.putImageData(img8, 0, 0);
+        }
+
+        // ── 960x540 IGN Curtain Wipes ────────────────────────────────────────────────────
+        function renderCurtain(t) {
+          ctxCurtain.clearRect(0, 0, W9, H9);
+          function wipe(tStart, tEnd, fg, edgeCol, dir) {
+            if (t < tStart || t >= tEnd) return false;
+            const p = smoothstep(tStart, tEnd - 0.01, t), data = imgCurtain.data;
+            for (let y = 0; y < H9; y++) {
+              const ny = 1.0 - y / H9;
+              for (let x = 0; x < W9; x++) {
+                const coord = dir === "x" ? x / W9 : ny;
+                const edge = (p * 1.45 - coord) * 2.8, thr = ign(x, y), idx = (y * W9 + x) * 4;
+                if (edge > thr + 0.18) putRGB(data, idx, fg, 255);
+                else if (edge > thr) putRGB(data, idx, edgeCol, 255);
+                else data[idx + 3] = 0;
+              }
+            }
+            ctxCurtain.putImageData(imgCurtain, 0, 0);
+            return true;
+          }
+          if (wipe(3.26, 3.60, C_VOID, C_PHOSPHOR, "x")) return;
+          if (wipe(14.46, 14.80, C_FIRE_DARK, C_CHERRY, "x")) return;
+          if (wipe(18.26, 18.60, C_PAPER, C_CHERRY, "y")) return;
+          wipe(26.16, 26.50, C_PAPER, C_CHERRY, "y");
+        }
+
+        function renderAt(t) {
+          if (t < 3.65) renderS1(t);
+          if (t >= 3.55 && t < 7.35) renderS2(t);
+          if (t >= 7.25 && t < 11.05) renderS3(t);
+          if (t >= 10.95 && t < 14.85) renderS4(t);
+          if (t >= 14.75 && t < 18.65) renderS5(t);
+          if (t >= 18.55 && t < 22.45) renderS6(t);
+          if (t >= 22.35 && t < 26.55) renderS7(t);
+          if (t >= 26.45) renderS8(t);
+          renderCurtain(t);
+        }
+
+        window.__timelines = window.__timelines || {};
+        const tl = gsap.timeline({ paused: true });
+        const clock = { t: 0 };
+        tl.to(clock, { t: TOTAL, duration: TOTAL, ease: "none", onUpdate: () => renderAt(clock.t) }, 0);
+
+        tl.from("#s1-eyebrow", { opacity: 0, y: 12, duration: 0.40, ease: "power3.out" }, 0.08);
+        tl.from("#s1-l1", { yPercent: 106, duration: 0.56, ease: "power4.out" }, 0.14);
+        tl.from("#s1-l2", { yPercent: 106, duration: 0.56, ease: "power4.out" }, 0.22);
+        tl.from("#s1-l3", { yPercent: 106, duration: 0.56, ease: "power4.out" }, 0.30);
+        tl.from("#s1-rule", { scaleX: 0, duration: 0.46, ease: "power3.out" }, 0.44);
+        tl.from("#s1-caption", { opacity: 0, y: 14, duration: 0.44, ease: "power3.out" }, 0.54);
+
+        tl.from("#s2-eyebrow", { opacity: 0, y: 12, duration: 0.38, ease: "power3.out" }, 3.66);
+        tl.from("#s2-l1", { yPercent: 106, duration: 0.52, ease: "power4.out" }, 3.72);
+        tl.from("#s2-l2", { yPercent: 106, duration: 0.52, ease: "power4.out" }, 3.80);
+        tl.from("#s2-l3", { yPercent: 106, duration: 0.52, ease: "power4.out" }, 3.88);
+        tl.from("#s2-caption", { opacity: 0, y: 14, duration: 0.44, ease: "power3.out" }, 4.02);
+
+        tl.from("#s3-eyebrow", { opacity: 0, y: 12, duration: 0.38, ease: "power3.out" }, 7.36);
+        tl.from("#s3-l1", { yPercent: 106, duration: 0.52, ease: "power4.out" }, 7.42);
+        tl.from("#s3-l2", { yPercent: 106, duration: 0.52, ease: "power4.out" }, 7.50);
+        tl.from("#s3-l3", { yPercent: 106, duration: 0.52, ease: "power4.out" }, 7.58);
+        tl.from("#s3-caption", { opacity: 0, y: 14, duration: 0.44, ease: "power3.out" }, 7.72);
+
+        tl.from("#s4-title", { opacity: 0, y: 20, duration: 0.50, ease: "power3.out" }, 11.12);
+        tl.from("#s4-coords", { opacity: 0, duration: 0.42 }, 11.24);
+
+        tl.from("#s5-eyebrow", { opacity: 0, y: 12, duration: 0.38, ease: "power3.out" }, 14.86);
+        tl.from("#s5-l1", { yPercent: 106, duration: 0.52, ease: "power4.out" }, 14.92);
+        tl.from("#s5-l2", { yPercent: 106, duration: 0.52, ease: "power4.out" }, 15.00);
+        tl.from("#s5-l3", { yPercent: 106, duration: 0.52, ease: "power4.out" }, 15.08);
+        tl.from("#s5-caption", { opacity: 0, y: 14, duration: 0.44, ease: "power3.out" }, 15.22);
+
+        tl.from("#s6-eyebrow", { opacity: 0, y: 12, duration: 0.38, ease: "power3.out" }, 18.66);
+        tl.from("#s6-l1", { yPercent: 106, duration: 0.52, ease: "power4.out" }, 18.72);
+        tl.from("#s6-l2", { yPercent: 106, duration: 0.52, ease: "power4.out" }, 18.80);
+        tl.from("#s6-l3", { yPercent: 106, duration: 0.52, ease: "power4.out" }, 18.88);
+        tl.from("#s6-caption", { opacity: 0, y: 14, duration: 0.44, ease: "power3.out" }, 19.02);
+
+        tl.from("#s7-nav", { opacity: 0, y: -16, duration: 0.40, ease: "power3.out" }, 22.44);
+        tl.from("#crt-chassis", { opacity: 0, y: 20, duration: 0.44, ease: "power3.out" }, 22.50);
+        tl.from("#crt-interior", { opacity: 0, scaleY: 0.04, duration: 0.22, ease: "power2.out" }, 22.56);
+        tl.from("#crt-type", { width: 0, duration: 1.05, ease: "steps(34)" }, 22.74);
+        tl.to("#crt-cursor", { opacity: 0, duration: 0.12 }, 23.86);
+        tl.from("#cl1", { opacity: 0, x: -10, duration: 0.24, ease: "power2.out" }, 23.96);
+        tl.from("#cl2", { opacity: 0, x: -10, duration: 0.24, ease: "power2.out" }, 24.48);
+        tl.from("#cl3", { opacity: 0, x: -10, duration: 0.24, ease: "power2.out" }, 25.56);
+        tl.to("#btn-export", { x: -3, y: -3, duration: 0.12, ease: "power2.out" }, 25.58);
+        tl.to("#btn-export", { x: 3, y: 3, duration: 0.08, ease: "power2.in" }, 25.72);
+        tl.to("#btn-export", { x: 0, y: 0, duration: 0.16, ease: "back.out(2)" }, 25.82);
+
+        tl.from("#s8-eyebrow", { opacity: 0, y: 12, duration: 0.38, ease: "power3.out" }, 26.58);
+        tl.from("#s8-l1", { yPercent: 106, duration: 0.58, ease: "power4.out" }, 26.66);
+        tl.from("#s8-l2", { yPercent: 106, duration: 0.58, ease: "power4.out" }, 26.78);
+        tl.from("#s8-rule", { scaleX: 0, duration: 0.48, ease: "power3.out" }, 26.92);
+        tl.from("#s8-links", { opacity: 0, y: 14, duration: 0.44, ease: "power3.out" }, 27.04);
+
+        renderAt(0);
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

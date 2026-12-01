@@ -1,0 +1,4 @@
+.hyperframes/
+*.mp4
+*.wav
+renders/kf-*.png

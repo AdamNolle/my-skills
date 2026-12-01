@@ -39,7 +39,7 @@ The anti-ai skills **audit first**. A request to review code normally produces f
 
 Design UI starts with the [core workflow](skills/design-ui/SKILL.md), then uses [design directions](skills/design-ui/references/design-directions.md), the [inspiration library](skills/design-ui/references/inspiration-library.md), [typography](skills/design-ui/references/typography.md) (Instrument Serif + Archivo), [build guidance](skills/design-ui/references/craft-and-build.md), and the [review guide](skills/design-ui/references/review.md). Its screenshots and captured data document a 22-site study from 2026-09-17; the inspiration library was visited on 2026-10-13 and has no bundled captures. They are research evidence, not production assets or licenses to copy another creator's work.
 
-Design Video builds its HyperFrames/Playwright/FFmpeg video production pipeline on [`aaitor/skill-video-studio`](https://github.com/aaitor/skill-video-studio) by Aitor Argomaniz (MIT License).
+Design Video builds its HyperFrames/Playwright/FFmpeg video production pipeline on [`aaitor/skill-video-studio`](https://github.com/aaitor/skill-video-studio) by Aitor Argomaniz (MIT License). See [`examples/design-ui-showcase/`](examples/design-ui-showcase/README.md) for a complete, reproducible 60fps multi-physics, ASCII, and IGN dithering showcase composition.
 
 ## Validation
 

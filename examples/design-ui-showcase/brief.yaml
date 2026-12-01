@@ -1,0 +1,49 @@
+slug: design-ui-edition-04
+title: "Edition 04 — Craft, Measured in Light (adamnolle.com × webworldwide.online)"
+audience: "Adam Nolle evaluating design-ui + video-studio craft in his own signature palettes"
+thesis: "CRT phosphor discipline and cobalt neo-brutalism elevate ASCII globes, Bayer clouds, and deterministic terminals."
+format: "1920x1080 (16:9), 60fps, 24.0s"
+tempo_bpm: 120
+palette:
+  paper_warm: "#EEF3FB"
+  archival_bg: "#F0F0F0"
+  sky: "#1E68F0"
+  sky_deep: "#1450C8"
+  sky_far: "#A8C8F0"
+  ink_navy: "#0E2960"
+  crt_void: "#070707"
+  crt_screen: "#000000"
+  phosphor: "#00FF00"
+  phosphor_ink: "#207718"
+  cherry: "#EC5A2B"
+  sun_emerald: "#28B083"
+typography:
+  display: "Instrument Serif (400 roman + italic)"
+  utility: "Archivo (variable wdth 75..112, wght 300..800)"
+  terminal_ascii: "JetBrains Mono (400/600/700)"
+beats:
+  - id: act1-sky-planet
+    start: 0.0
+    duration: 4.2
+    surface: "Warm Cloud Paper (#EEF3FB) + Cobalt/Navy/Cherry Bayer Planet"
+    visual: "3D ringed Bayer planet + drifting stepped pixel clouds + brutalist pill recoil"
+  - id: act2-ascii-globe
+    start: 4.2
+    duration: 5.0
+    surface: "CRT Void (#070707) + Phosphor (#00FF00) + Cobalt (#1E68F0)"
+    visual: "True 3D spinning spherical ASCII Earth globe + brutalist telemetry card"
+  - id: act3-cobalt-lens
+    start: 9.2
+    duration: 5.3
+    surface: "Cobalt Sky (#1E68F0) + Pixel Clouds + Navy-bordered Specimen Card"
+    visual: "Spring-mounted specimen card with Bayer relief + travelling CRT ASCII aperture lens"
+  - id: act4-crt-terminal
+    start: 14.5
+    duration: 5.3
+    surface: "Archival Paper (#F0F0F0) + Hardware CRT (#000000/#00FF00) + Cobalt Scope Card"
+    visual: "adamnolle.com CRT bezel, LED, triple hairlines, spinning mini-globe, Braille spinner, progress bar & button press"
+  - id: act5-finale
+    start: 19.8
+    duration: 4.2
+    surface: "Warm Cloud Paper (#EEF3FB) + Cobalt/Cherry Bayer Horizon"
+    visual: "Upward Bayer return -> Instrument Serif CTA + drifting clouds"
