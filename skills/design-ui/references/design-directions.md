@@ -10,6 +10,7 @@ These are ways to make decisions, not templates. Start with content and the user
 | Immersive collection | Immersive Garden, Active Theory, MONOGRID, Cartier, 60fps Watch | Let an object or environment organize the encounter | Campaigns, luxury, experiential portfolios, product demonstrations |
 | Precision software | Raycast, Forge | Show a useful interface in an expressive but controlled setting | Software marketing and carefully adapted app UI |
 | Tactile object system | Parakeet, Weird Folders, Leonardo | Use a coherent family of recognizable objects as the brand or navigation language | App identity, creative utilities, playful collections |
+| CRT hardware & cobalt brutalism | `adamnolle.com`, `webworldwide.online` | Pair `#000000`/`#00ff00` CRT terminals or `#1e68f0`/`#0e2960`/`#ec5a2b` cobalt brutalist cards with zero-blur offset shadows and pixel/ASCII fields | Personal sites, dev tools, creative launch videos, interactive terminals |
 
 ## Reference combinations that have a reason
 

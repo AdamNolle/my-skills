@@ -1,0 +1,6 @@
+interface:
+  display_name: "Design Video"
+  short_description: "60fps ASCII, dither, and CRT videos with HIG & alignment craft"
+  default_prompt: "Use $design-video to produce a polished 60fps HTML/GSAP/FFmpeg video with dense ASCII, fine IGN dithering, and strict alignment and HIG craft."
+policy:
+  allow_implicit_invocation: true

@@ -15,7 +15,7 @@ Describe a motion as **trigger → element → change → timing character → r
 
 Suggested timing ranges for new work, not measurements of the references: immediate pressed feedback; roughly 120–200ms for a small control transition; 200–350ms for a panel or selection change; 450–900ms for a deliberate editorial reveal. Large continuous scenes require their own pacing. Do not stagger a large list until the whole interface becomes slow.
 
-Use one shared easing vocabulary. Small controls can resolve quickly; large objects should have believable acceleration and deceleration. Springs should not bounce serious content merely because the library supports it. Animate transform and opacity where practical; verify rather than assume compositor performance.
+Use one shared easing vocabulary. Small controls can resolve quickly; large objects should have believable acceleration and deceleration. Springs should not bounce serious content merely because the library supports it. Animate transform and opacity where practical; verify rather than assume compositor performance. For procedural ASCII fields, ordered Bayer dithering, and deterministic video timelines, see [ascii-dither-and-video.md](ascii-dither-and-video.md).
 
 ## Four reusable interaction recipes
 

@@ -1,6 +1,6 @@
 ---
 name: design-ui
-description: Design, build, or refine distinctive websites and app interfaces using Adam's visual taste, grounded in 22 studied references and a curated inspiration and tools library. Defaults to the Instrument Serif + Archivo type pairing. Use for art direction, page composition, typography, motion, authentic product media, polished product UI, logos, favicons, and icon direction; also when asked for a beautiful, premium, or reference-inspired interface. Preserve an existing product's design system and the current brief. Do not apply to unrelated backend work or treat every interface as an immersive portfolio.
+description: Design, build, or refine distinctive websites, app interfaces, and motion/video pieces using Adam's visual taste, grounded in 22 studied references and a curated inspiration and tools library. Defaults to the Instrument Serif + Archivo type pairing. Use for art direction, page composition, typography, motion, ASCII and ordered IGN/Bayer dither animations, authored HyperFrames/FFmpeg videos, authentic product media, polished product UI, logos, favicons, and icon direction. Preserve an existing product's design system and the current brief. Do not apply to unrelated backend work or treat every interface as an immersive portfolio.
 ---
 
 # Design UI
@@ -69,7 +69,7 @@ Establish one representative screen or section at high fidelity, including a nar
 
 For apps, apply the user's taste through proportion, icon craft, typography, surface depth, and transitions between meaningful states. Keep navigation and primary tasks familiar. Do not turn operational screens into a sequence of dramatic marketing scenes.
 
-For motion-heavy work, read [motion-and-responsive.md](references/motion-and-responsive.md). For icons, read [icons.md](references/icons.md). For type decisions, read [typography.md](references/typography.md). For glass, neumorphic, or shader materials, read the tools section of [inspiration-library.md](references/inspiration-library.md) first. These are implementation approaches inspired by the research, not claims about the original sites' code.
+For motion-heavy work, read [motion-and-responsive.md](references/motion-and-responsive.md). For authored 60fps HyperFrames/FFmpeg videos, use the companion [`design-video`](../design-video/SKILL.md) skill alongside [ascii-dither-and-video.md](references/ascii-dither-and-video.md). For icons, read [icons.md](references/icons.md). For type decisions, read [typography.md](references/typography.md). For glass, neumorphic, or shader materials, read the tools section of [inspiration-library.md](references/inspiration-library.md) first. These are implementation approaches inspired by the research, not claims about the original sites' code.
 
 ## Review the result as a designed object
 

@@ -79,10 +79,21 @@ For a meaningful product task, design its actual state set: populated, empty, lo
 
 Native apps should honor platform conventions for navigation, text scaling, menus, keyboard shortcuts, focus, and input. Express identity within those expectations. A website screenshot is not a native interaction specification.
 
+## Alignment, fit, and Human Interface discipline
+
+Great visual craft collapses immediately when elements misalign, clip, or ignore platform ergonomics:
+
+- **Optical alignment & shared axes:** Align headings, rules, eyebrows, and primary controls to shared vertical and horizontal axes. Compensate optically where rounded glyphs or quotation marks sit beside straight rules.
+- **Fit without clipping or collisions:** Size containers to realistic content bounds (`scrollWidth <= clientWidth`, `scrollHeight <= clientHeight`). Include descender clearance (`padding-bottom` on `overflow: hidden` line masks so `g`, `y`, `p` never clip), prevent procedural canvases or floating docks from colliding with captions, and maintain generous outer safe margins.
+- **Human Interface Guidelines (Clarity, Deference, Depth) & WCAG 2.2:**
+  - *Clarity:* One dominant anchor and unmistakable primary action per screen; legible type scales (`≥ 16px` web body, `≥ 24–28px` 1080p video reading copy); `tabular-nums` for changing values.
+  - *Deference:* Let content and typography lead while chrome recedes—avoid gratuitous borders, stacked drop-shadows on minor chips, and HUD clutter.
+  - *Depth & Accessibility:* Use scale, lighting, and material contrast to separate layers; enforce ≥ 4.5:1 contrast (`3:1` large display), visible `:focus-visible` outlines, 44×44px touch comfort targets, and `prefers-reduced-motion` fallbacks.
+
 ## Implementation choices
 
 Use the project's existing component and token system first. For a new project, define only the tokens the direction needs. Do not create an elaborate design-system package before one representative screen works.
 
 Build semantic content and working controls before a decorative canvas layer. A gallery can begin as ordinary links and images; a spatial scene can enhance those links. Derive multiple views from one data model so selection, filtering, titles, and counts cannot drift.
 
-Use CSS for simple layout, transitions, and sticky behavior; add a motion library when coordinated timelines or layout transitions justify it. Use WebGL only when depth, lighting, deformation, or spatial navigation creates essential value. These are proposed choices; no original site's stack is asserted by this research.
+Use CSS for simple layout, transitions, and sticky behavior; add a motion library when coordinated timelines or layout transitions justify it. For procedural ASCII grids, ordered Bayer dithering, or deterministic timeline-rendered videos (HyperFrames + FFmpeg), follow [ascii-dither-and-video.md](ascii-dither-and-video.md). Use WebGL only when depth, lighting, deformation, or spatial navigation creates essential value. These are proposed choices; no original site's stack is asserted by this research.

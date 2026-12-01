@@ -18,6 +18,7 @@ Use the library to widen the search for a direction or a technique, then turn wh
 | Refractive glass panels on the web | Outpace liquid-glass article, `samasante/liquid-glass` |
 | Soft extruded (neumorphic) surfaces | Neumorphism.io |
 | Shaders and effects in SwiftUI / React Native / web | MetalForge |
+| ASCII motion, ordered Bayer dithering, and design-led video | [ascii-dither-and-video.md](ascii-dither-and-video.md), [`aaitor/skill-video-studio`](https://github.com/aaitor/skill-video-studio) |
 | Editor or app color-token theming | Zed Theme Builder |
 | Exploded-view, teardown, and object-as-art product presentation | Artovision Exploded 128, Xreart, EMO Altar II |
 | Small Mac utility identity and presentation | Vinz / Sydedock, ArtCraft Craft Apps |
